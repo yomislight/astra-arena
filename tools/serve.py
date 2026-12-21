@@ -16,6 +16,7 @@ import json
 import re
 import mimetypes
 import sys
+import ipaddress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -287,6 +288,7 @@ def find_key(data, key):
 # The page posts its config; we check every field against an allow-list and write it to <data>/submissions/<id>.json.
 # Nothing here places an order or runs code: the race engine reads the file and adds the trader (paper only) from its next round.
 SUB_MAX_BYTES, SUB_MAX_FILES = 16384, 40
+SUB_MAX_WAITING = 3   # waiting traders per account, so one person cannot fill the shared 40
 HEX = set("0123456789abcdefABCDEF")
 
 
@@ -314,8 +316,10 @@ def clean_submission(raw, owner_key_ok=None):
         if k not in known or not isinstance(v, (int, float)) or not 0 < v <= 1:
             return None, f"指標 {k} 不認得或佔比不對"
         factors[k] = round(float(v), 4)
-    vetoes = [v for v in (raw.get("vetoes") or []) if v in known][:12]
-    r = raw.get("rules") or {}
+    vet, r, card = raw.get("vetoes") or [], raw.get("rules") or {}, raw.get("card") or {}
+    if not isinstance(vet, list) or not isinstance(r, dict) or not isinstance(card, dict):
+        return None, "格式不對"
+    vetoes = [v for v in vet if isinstance(v, str) and v in known][:12]
 
     def num(k, lo, hi):
         v = r.get(k)
@@ -333,7 +337,6 @@ def clean_submission(raw, owner_key_ok=None):
     if raw.get("brain") == "hybrid" and not (owner_key_ok and owner_key_ok()):
         return None, "要讓 AI 確認買點，先在「我的交易員」填你自己的大模型 API key（網站不用站長的 AI 額度）；不填就把「再問 AI」關掉，只照規則打分"
     sides = ["long"]   # the race engine takes only long for web traders (it rejects anything else)
-    card = raw.get("card") or {}
     slug = "".join(ch if ch.isascii() and ch.isalnum() else "_" for ch in str(raw.get("id") or "").lower()).strip("_")[:32] or "trader"
     return {"id": "web_" + slug, "name_hant": name, "market": market, "color": color, "start_equity": 10000,
             "factors": factors, "vetoes": vetoes, "brain": "hybrid" if raw.get("brain") == "hybrid" else "rules", "sides": sides,
@@ -345,6 +348,18 @@ def google_client_id():
     """The public OAuth client id for "sign in with Google" (not a secret): ARENA_GOOGLE_CLIENT_ID, else config/google.json."""
     cid = os.environ.get("ARENA_GOOGLE_CLIENT_ID") or (read_json(ROOT / "config" / "google.json", {}) or {}).get("client_id") or ""
     return cid if cid.endswith(".apps.googleusercontent.com") else ""
+
+
+def submit_for(cfg, uid):
+    """Save a trader for this account. Checking, saving and recording the owner happen as one step, so sending many at once cannot slip past the cap."""
+    with SUB_LOCK:
+        waiting = sum((LIVE / "submissions" / f"{t}.json").is_file() for t in ACC.traders_of(uid))
+        if waiting >= SUB_MAX_WAITING:
+            return None, f"你已經有 {waiting} 個交易員在排隊，等上場後再送新的"
+        cfg, why = save_submission(cfg)
+        if not why:
+            ACC.set_owner(cfg["id"], uid)
+        return cfg, why
 
 
 def save_submission(cfg):
@@ -461,6 +476,7 @@ import signal, subprocess, threading, time   # noqa: E402
 STANDARD = ["crypto_momentum", "crypto_conservative", "pc_mr", "pc_fund", "pc_flow"]   # default house traders
 RESET = {"busy": False, "step": "", "error": "", "race": "", "at": 0}
 RESET_LOCK = threading.Lock()
+SUB_LOCK = threading.Lock()
 
 
 def house_bots():
@@ -714,6 +730,15 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def source(self):
+        """The visitor's address. This server only listens on 127.0.0.1, so on the public site every request comes through
+        Cloudflare, which sets CF-Connecting-IP itself. One home IPv6 line owns a whole /64, so that counts as one visitor."""
+        try:
+            ip = ipaddress.ip_address((self.headers.get("CF-Connecting-IP") or self.client_address[0]).strip())
+        except ValueError:
+            return "unknown"
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)
+
     # ---- who is asking: the session cookie (browser) or a personal key (Hermes) ----
     def cookie(self, name):
         for part in (self.headers.get("Cookie") or "").split(";"):
@@ -740,15 +765,20 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin") or ""
         if origin and origin not in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}", PUBLIC_URL):
             return self.send_json(403, {"error": "只接受本站送出"})
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self.send_json(400, {"error": "Content-Length 不對"})
         if not 0 < n <= SUB_MAX_BYTES:
             return self.send_json(413, {"error": "設定檔太大或是空的"})
         try:
             raw = json.loads(self.rfile.read(n))
-        except (json.JSONDecodeError, UnicodeDecodeError):
+        except (ValueError, RecursionError):   # bad JSON, bad UTF-8, absurd numbers or nesting
             return self.send_json(400, {"error": "不是 JSON"})
+        if not isinstance(raw, dict):
+            return self.send_json(400, {"error": "內容要是一個 JSON 物件"})
         if url.path == "/api/auth/request":
-            dev, why = ACC.request_link((raw or {}).get("email") if isinstance(raw, dict) else None, PUBLIC_URL)
+            dev, why = ACC.request_link((raw or {}).get("email") if isinstance(raw, dict) else None, PUBLIC_URL, self.source())
             if why:
                 return self.send_json(400, {"error": why})
             return self.send_json(200, {"ok": True, "mailed": ACC.mail_ready() and not ACC.dev_login(), **({"dev_link": dev} if dev else {})})
@@ -825,10 +855,9 @@ class Handler(BaseHTTPRequestHandler):
         cfg, why = clean_submission(raw, owner_key_ok=lambda: byok.has_key(LIVE / "accounts", uid))
         if why:
             return self.send_json(400, {"error": why})
-        cfg, why = save_submission(cfg)
+        cfg, why = submit_for(cfg, uid)
         if why:
             return self.send_json(409, {"error": why})
-        ACC.set_owner(cfg["id"], uid)
         return self.send_json(200, {"ok": True, "id": cfg["id"], "submitted_at": cfg["submitted_at"]})
 
     def do_GET(self):

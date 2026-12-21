@@ -5,7 +5,7 @@
 // The site is one page (index.html). A screen opened on its own (network.html, live.html …)
 // goes back into that page, scrolled to its own section. ?alone=1 keeps it alone (for recording).
 (() => {
-  const SCREENS = ["/open.html", "/pulse.html", "/entry.html", "/live.html", "/trade.html", "/deals.html", "/card.html", "/network.html", "/flow.html", "/hero.html", "/zoom.html", "/build.html"];
+  const SCREENS = ["/open.html", "/pulse.html", "/entry.html", "/live.html", "/trade.html", "/deals.html", "/card.html", "/network.html", "/flow.html", "/zoom.html", "/build.html"];
   const q = new URLSearchParams(location.search);
   if (window.top !== window || q.has("embed") || q.has("alone") || !SCREENS.includes(location.pathname)) return;
   location.replace("/#go=" + encodeURIComponent(location.pathname + location.search));

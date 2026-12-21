@@ -32,6 +32,7 @@ from pathlib import Path
 LINK_TTL, SESSION_TTL = 15 * 60, 30 * 24 * 3600
 MAX_LINKS_PER_EMAIL, LINK_WINDOW = 3, 10 * 60
 MAX_LINKS_PER_HOUR = 30            # all addresses together: keeps a stranger from using up the mail quota
+MAX_LINKS_PER_SOURCE = 5           # per visitor address per hour, so one person cannot use up the shared 30
 MAX_KEYS = 5
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
 _lock = threading.Lock()
@@ -47,6 +48,7 @@ MAIL_KEYS = ("RESEND_API_KEY", "MAIL_FROM")
 class Accounts:
     def __init__(self, folder, mail_file=None):
         self.dir = Path(folder)
+        self.by_source = {}   # {visitor address: [times]}, memory only: addresses are never written to disk
         self.mail_file = Path(os.environ.get("ARENA_MAIL_FILE") or mail_file or self.dir / "mail.env")
 
     # ---- files ----
@@ -125,7 +127,7 @@ class Accounts:
         return os.environ.get("ARENA_DEV_LOGIN") == "1"
 
     # ---- sign in by email ----
-    def request_link(self, email, base_url):
+    def request_link(self, email, base_url, source=None):
         """Make a one-time link for this email and mail it. Returns (dev_link or None, error or None)."""
         email = str(email or "").strip().lower()
         if not EMAIL_RE.match(email):
@@ -139,6 +141,11 @@ class Accounts:
                 return None, "寄太多次了，10 分鐘後再試"
             if sum(1 for v in links.values() if v.get("made", 0) > now - 3600) >= MAX_LINKS_PER_HOUR:
                 return None, "這一小時寄出的登入信太多了，晚點再試"
+            if source:
+                self.by_source = {s: k for s, ts in self.by_source.items() if (k := [t for t in ts if t > now - 3600])}
+                if len(self.by_source.get(source, [])) >= MAX_LINKS_PER_SOURCE:
+                    return None, "你這一小時要的登入信太多了，晚點再試"
+                self.by_source.setdefault(source, []).append(now)
             token = secrets.token_urlsafe(32)
             links[_h(token)] = {"email": email, "exp": now + LINK_TTL, "made": now}
             self._write("links.json", links)

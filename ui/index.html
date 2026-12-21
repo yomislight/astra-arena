@@ -139,7 +139,7 @@ function route(href) {
   if (legacy) { u.searchParams.set("alone", "1"); location.href = u.pathname + u.search; return; }
   // screens taken off the page (誰上場 / AI 怎麼決定 / 即時儀表板) go to the section that now covers them
   const id = {"/": "network", "/index.html": "network", "/entry.html": "live", "/pulse.html": "live", "/live.html": "live",
-              "/trade.html": "trade", "/network.html": "network", "/hero.html": "network", "/zoom.html": "network", "/flow.html": "network",
+              "/trade.html": "trade", "/network.html": "network", "/zoom.html": "network", "/flow.html": "network",
               "/build.html": "build", "/open.html": "intro", "/card.html": "card", "/deals.html": "deals"}[u.pathname];
   if (!id) { location.href = href; return; }            // an old page (panel, v1): open it as itself
   if (["/live.html", "/trade.html", "/deals.html", "/card.html", "/build.html", "/open.html"].includes(u.pathname)) load(id, u.pathname + u.search);
