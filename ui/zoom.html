@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 因子網路</title>
+<meta name="claude:search" content="ASTRA ARENA 的首頁因子網路：一張可以點開放大的網路圖，由左到右是數據源、因子、交易員、GPT-6.3、風控帳本。點一團光就放大，點一顆星看它的真實數字。">
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<style>
+/* Home: the factor network as one dark, zoomable picture (after Kerr Black Hole in the Explore gallery).
+   Overview = five glowing clusters in the order a decision travels. Click a cluster to fly in,
+   click a star to read its real figures in the top-left readout. Words stay few. */
+:root{--pixel:"PingFang TC","PingFang SC",-apple-system,BlinkMacSystemFont,sans-serif;--mono:"SF Mono",Menlo,"PingFang TC",monospace;--sans:"PingFang TC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030203}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#030203;color:#e9ebf2;font:16px/1.5 var(--sans)}
+#sky{position:absolute;inset:0;width:1920px;height:1080px;cursor:grab}
+#sky.drag{cursor:grabbing}
+.ro{position:absolute;left:32px;top:30px;max-width:680px;padding:14px 20px 16px;border-radius:12px;background:linear-gradient(180deg,rgba(6,4,3,.94),rgba(6,4,3,.86));border:1px solid #2a201a;box-shadow:0 12px 50px #000d;pointer-events:none}
+.ro h1{margin:0 0 14px;font:600 26px var(--pixel);letter-spacing:.04em;color:#ffecd2}
+.ro h1 b{font-weight:600;color:#ffa95c}
+.ro .kv{display:grid;grid-template-columns:150px 1fr;column-gap:18px;row-gap:4px;font:17px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+.ro .kv span{color:#8a7c6f}.ro .kv em{font-style:normal;color:#f1e6d6}
+.ro .kv em.g{color:#8fe3b4}.ro .kv em.r{color:#ff5f6d}.ro .kv em.y{color:#ffa95c}.ro .kv em.d{color:#7d6f63}
+.ro a{pointer-events:auto;color:#ffa95c;cursor:pointer;font:500 16px var(--sans)}
+.ro .back{display:inline-block;margin-top:14px;padding:6px 12px;border:1px solid #3a2c22;border-radius:8px;color:#c9cbd6}
+.ro .back:hover{border-color:#ffa95c}
+/* overview: one horizontal strip — title, then a few big numbers with a small label under each */
+.ro.wide{max-width:none;height:60px;box-sizing:border-box;display:flex;align-items:center;gap:0;padding:0 6px;pointer-events:auto}
+.ro.wide h1{margin:0 26px 0 0;font-size:24px;line-height:1.25;white-space:nowrap}
+.ro.wide h1 small{display:block;margin-top:2px;font:500 13px var(--sans);letter-spacing:0;color:#8a7c6f}
+.ro .cells{display:flex}
+.ro .cell{padding:0 22px;border-left:1px solid #2a201a;white-space:nowrap;display:flex;align-items:baseline;gap:10px}.ro .cell:first-child{border-left:0}
+.ro .cell b{display:inline;font:600 24px/1 var(--num,ui-monospace,monospace);color:#f1e6d6;font-variant-numeric:tabular-nums}
+.ro .cell b.g{color:#8fe3b4}.ro .cell b.y{color:#ffa95c}.ro .cell b.d{color:#7d6f63}
+.ro .cell b.t{font:600 19px/1 var(--sans)}
+.ro .cell span{display:inline;font:500 14px var(--sans);color:#8a7c6f}
+/* the AI cell names the model the traders use; click it to see who uses which (switching = a trader's "model", from the next race) */
+.ro .mdl{position:relative;cursor:pointer;border-radius:8px;transition:background .2s}
+.ro .mdl:hover{background:rgba(255,169,92,.08)}
+.ro .mdl b i{font:600 12px var(--sans);font-style:normal;color:#ffa95c;margin-left:6px;vertical-align:3px}
+.mpop{position:absolute;left:32px;top:124px;min-width:420px;padding:14px 18px;border-radius:12px;background:rgba(8,5,4,.96);border:1px solid #4a3424;box-shadow:0 14px 50px #000d;font:15px/1.6 var(--sans);color:#d9c6b0;z-index:5}
+.mpop h4{margin:0 0 8px;font:600 15px var(--sans);color:#ffa95c}
+.mpop .r{display:flex;justify-content:space-between;gap:24px}.mpop .r em{font-style:normal;color:#8fe3b4;font-family:var(--num)}
+.mpop p{margin:10px 0 0;padding-top:8px;border-top:1px dashed #3a2a1e;font-size:13px;color:#8a7c6f}
+/* typing: the strip is typed out like code the first time it appears */
+.tcar{display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-.12em;background:#ffa95c;animation:tcar .8s steps(1) infinite}
+@keyframes tcar{50%{opacity:0}}
+/* the market switch sits on the same line as the overview strip: same top, same height, same frame */
+.mk{position:absolute;right:32px;top:30px;height:60px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(6,4,3,.94),rgba(6,4,3,.86));border:1px solid #2a201a;box-shadow:0 12px 50px #000d}
+.mk button{font:600 16px var(--sans);padding:8px 20px;border:0;border-radius:7px;background:transparent;color:#9a8a7c;cursor:pointer}
+.mk button.on{background:#2a160a;color:#ffe3bf}
+/* how to use it, in a few words, just above the controls (design note) */
+.cap{position:absolute;left:40px;bottom:100px;width:440px;padding:14px 18px 12px;pointer-events:none;border-radius:12px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(42,24,12,.92),rgba(8,5,4,.92) 60%);border:1px solid #4a3424;box-shadow:0 14px 50px #000c,inset 3px 0 0 #ffa95c}
+.cap::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,220,170,.10) 50%,transparent 58%);animation:capsweep 7s ease-in-out infinite;pointer-events:none}
+@keyframes capsweep{0%,60%{transform:translateX(-50%)}90%,100%{transform:translateX(50%)}}
+.cap .k{font:600 13px var(--sans);letter-spacing:.14em;color:#ffa95c}
+.cap .s{margin-top:8px;font:500 17px/1.7 var(--sans);color:#f1e6d6}.cap .s b{color:#ffc47a;font-weight:600}
+.cap .h{margin-top:10px;font:14px/1.5 var(--sans);color:#9a8a7c}
+.cap .dz{margin-top:10px;padding-top:8px;border-top:1px dashed #3a2a1e;font:500 12px var(--sans);color:#8a7c6f}
+.cap.pop .s,.cap.pop .k{animation:cappop .45s ease-out}
+@keyframes cappop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ctl{position:absolute;left:40px;bottom:40px;display:flex;align-items:center;gap:4px;padding:5px;border-radius:10px;background:#0c0807cc;border:1px solid #2a201a}
+.ctl b{font:600 12px var(--sans);letter-spacing:.24em;color:#7d6f63;padding:0 10px}
+.ctl button{font:600 15px var(--sans);padding:7px 12px;border:0;border-radius:7px;background:transparent;color:#e3d3c0;cursor:pointer}
+.ctl button:hover{background:#1f140e}.ctl button.on{background:#2a160a;color:#ffe3bf}
+.disc{position:absolute;right:44px;bottom:44px;display:flex;gap:18px;font:600 15px var(--sans);color:#ffcf7a}
+.disc span:first-child{color:#a89684}
+@media (prefers-reduced-motion:reduce){#sky{transition:none}}
+/* phone (html.m, 2026-12-15): a tall view, 1080 stage px high and --vw wide, scaled by --k to the window's height
+   (zoom.js setView). Stage px here are about 0.73 of a screen pixel on a phone, so type is set larger than on desktop. */
+html.m body #stage{position:absolute!important;left:0!important;top:0!important;width:var(--vw)!important;height:1080px!important;
+  padding:0!important;transform:scale(var(--k))!important;transform-origin:0 0;overflow:hidden!important}
+html.m body #sky{width:var(--vw)!important;height:1080px!important;touch-action:pan-y}
+html.m body .ro{left:16px!important;right:16px;top:100px!important;max-width:none;padding:12px 16px}
+html.m body .ro.wide{height:auto;padding:10px 6px}
+html.m body .ro .cells{flex-wrap:wrap;row-gap:12px}
+html.m body .ro .cell{width:50%;box-sizing:border-box;padding:2px 14px;border-left:0;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal}
+html.m body .ro .cell b{font-size:34px}html.m body .ro .cell b.t{font-size:28px}
+html.m body .ro .cell span{font-size:19px;line-height:1.3}
+html.m body .ro h1{font-size:30px}
+html.m body .ro .kv{grid-template-columns:auto 1fr;font-size:22px}
+html.m body .ro a{font-size:21px}
+html.m body .mpop{left:16px!important;right:16px!important;top:380px!important;width:auto!important;font-size:21px}
+html.m body .mk{left:16px;right:16px;top:16px!important;bottom:auto;height:70px;padding:0 8px;justify-content:stretch}
+html.m body .mk button{flex:1;font-size:22px;padding:13px 18px}
+html.m body .ctl{left:16px;right:16px;bottom:24px;padding:6px;gap:2px;justify-content:space-between}
+html.m body .ctl b{display:none}
+html.m body .ctl button{font-size:22px;padding:13px 15px;min-width:58px}
+html.m body .cap{left:16px;right:16px;bottom:112px;width:auto;padding:14px 18px 12px}
+html.m body .cap .k{font-size:17px}html.m body .cap .s{font-size:22px;line-height:1.6}
+html.m body .cap .h{font-size:19px}html.m body .cap .dz{font-size:17px}
+</style>
+</head><body>
+<div id="stage">
+<canvas id="sky"></canvas>
+<div class="ro" id="ro"></div><div class="mpop" id="mpop" hidden></div>
+<div class="mk" id="mk"><button data-m="crypto">加密貨幣</button><button data-m="us">美股</button></div>
+<div class="cap" id="cap"><div class="k" id="cap-k"></div><div class="s" id="cap-s"></div><div class="h" id="cap-h"></div><div class="dz">Demo 資金 · 不接真錢　模擬交易 · 不構成投資建議</div></div>
+<div class="ctl"><b>CONTROLS</b><button id="b-tour">▶ 導覽</button><button id="b-all">全景</button><button id="b-in">＋</button><button id="b-out">－</button></div>
+
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="zoom.js"></script>
+</body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 因子網路</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+.col>.ch{position:absolute;left:0;right:0;top:-2px}   /* .hd .ch .tip live in v2.css */
+/* The factor network, redrawn to be read by someone who has never traded:
+   five steps left to right, one plain sentence each, and one real example below. */
+.col{position:absolute;top:196px;height:590px}
+.body{position:absolute;left:0;right:0;top:62px;bottom:0;display:flex;flex-direction:column;gap:8px}
+.src{flex:1;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
+.src b{font:700 18px var(--sans)}.src span{font-size:14px;color:var(--dim)}
+.src.off{opacity:.45;border-style:dashed}
+.fx{flex:1;display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:10px;padding:0 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:16px;transition:all .25s;cursor:default}
+.fx b{font:700 18px var(--sans);white-space:nowrap}
+.fx .s{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx .v{font:600 14px var(--num);color:#e3d3c0;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx .veto{font:700 13px var(--sans);color:var(--r);background:#2a1416;border-radius:6px;padding:2px 7px}
+.fx.off{opacity:.45;border-style:dashed}
+.fx.lit{border-color:var(--acc);background:var(--tint);box-shadow:0 0 0 2px #ffa95c44}
+.fx.dim,.bt.dim{opacity:.28}
+.bt{flex:1;border-radius:16px;background:var(--card);border:2px solid var(--line);padding:14px 18px;position:relative;transition:all .25s;cursor:pointer}
+.bt h3{margin:0;display:flex;align-items:center;gap:10px;font:800 26px var(--sans)}
+.bt .tg{font-size:17px;color:#ead9c4;margin-top:4px}
+.bt .mt{font-size:15px;color:var(--dim);margin-top:6px}
+.bt.lit{box-shadow:0 0 0 3px var(--c)}
+.bt{min-height:0;overflow:hidden}.eq{white-space:nowrap}
+.many .bt{padding:8px 16px}.many .bt h3{font-size:22px}.many .bt .tg{font-size:15px;margin-top:2px}.many .bt .mt{font-size:14px;margin-top:2px}
+.box{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.box h3{margin:0 0 8px;font:800 24px var(--sans)}
+.box p{margin:6px 0;font-size:17px;line-height:1.5;color:#ead9c4}
+.box .pill{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;font:700 16px var(--sans)}
+.pill.y{background:#2b1d0e;color:var(--y)}.pill.g{background:#11291e;color:var(--g)}
+.box.lit{border-color:var(--acc);box-shadow:0 0 0 2px #ffa95c44}
+.rule{display:flex;justify-content:space-between;font-size:17px;padding:5px 0;border-bottom:1px dashed #2e2520}
+.rule:last-child{border:0}.rule b{font:700 17px var(--num)}
+.eq{display:flex;align-items:center;gap:8px;font-size:17px;padding:4px 0}.eq b{margin-left:auto;font:700 17px var(--num)}
+svg#wires{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.ex{position:absolute;left:40px;right:40px;top:806px;height:208px;border-radius:20px;background:rgba(14,10,9,.84);border:1px solid var(--line);padding:14px 20px}
+.ex .t{display:flex;align-items:center;gap:12px;font:700 21px var(--sans)}
+.ex .t small{font:500 16px var(--sans);color:var(--dim)}
+.ex .t a{margin-left:auto;font-size:17px;color:var(--acc)}
+.steps{position:absolute;left:20px;right:20px;top:58px;bottom:14px}
+.sx{position:absolute;top:0;bottom:0;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:10px 14px;transition:all .3s;opacity:.25}
+.sx.on{opacity:1;border-color:#4a3a2e}
+.sx.now{border-color:var(--acc);box-shadow:0 0 0 2px #ffa95c44}
+.sx .k{font:700 14px var(--sans);color:var(--dim)}
+.sx .x{margin-top:4px;font:700 18px/1.4 var(--sans);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#c5 .box{padding:12px 16px}#c5 .box h3{font-size:20px;margin-bottom:4px}#c5 .rule,#c5 .eq{font-size:15.5px;padding:2px 0}#c5 .eq b,#c5 .rule b{font-size:15.5px}
+.och{margin:0;padding-top:6px;border-top:1px dashed #3a2e26;font:700 14px var(--sans);color:var(--acc)}
+.oc{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}.oi{display:flex;flex-direction:column;padding:5px 9px;border-radius:9px;background:#150f0c;border:1px solid #2a201a}
+.oi span{font-size:12.5px;color:var(--dim)}.oi b{font:700 17px var(--num)}.oi b.g{color:var(--g)}.oi b.r{color:var(--r)}.oi b.d{color:var(--dim)}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>AI 怎麼決定 <small id="mkname"></small></h1><p>每 5 分鐘一輪，從左到右走完這 5 步。滑鼠停在任何一格上，會跳出白話說明。</p><span class="st mode idle" id="st">待命</span></div>
+<svg id="wires"></svg>
+<div class="col" style="left:40px;width:250px"><div class="ch"><span class="n">1</span><div><b>看行情</b><small>從哪裡抓數字（只讀）</small></div></div><div class="body" id="c1"></div></div>
+<div class="col" style="left:330px;width:560px"><div class="ch"><span class="n">2</span><div><b>算指標（因子）</b><small>把數字變成一句話：漲了沒、量大不大、擠不擠</small></div></div><div class="body" id="c2"></div></div>
+<div class="col" style="left:950px;width:300px"><div class="ch"><span class="n">3</span><div><b>交易員打分</b><small>每個交易員只看自己在意的指標</small></div></div><div class="body" id="c3"></div></div>
+<div class="col" style="left:1300px;width:270px"><div class="ch"><span class="n">4</span><div><b>AI 判斷</b><small>分數夠了，才輪到 AI</small></div></div><div class="body" id="c4"></div></div>
+<div class="col" style="left:1610px;width:270px"><div class="ch"><span class="n">5</span><div><b>風控 · 記帳</b><small>最後一關，AI 也改不了</small></div></div><div class="body" id="c5"></div></div>
+<div class="ex"><div class="t" id="ex-t"></div><div class="steps" id="ex-s"></div></div>
+<div class="tip" id="tip" hidden></div>
+<div class="foot" style="bottom:2px"><span></span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="flow.js"></script>
+</body></html>

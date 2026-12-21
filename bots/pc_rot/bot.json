@@ -1,0 +1,82 @@
+{
+ "id": "pc_rot",
+ "name": "BTC / 山寨輪動",
+ "name_hant": "BTC / 山寨輪動",
+ "name_en": "ROTATION",
+ "market": "crypto",
+ "color": "#a3e635",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "資金在 BTC 和山寨幣之間輪動時跟著換",
+ "watchlist": [
+  "SOL",
+  "AVAX",
+  "LINK"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_dom": 0.5,
+  "f_btc": 0.3,
+  "f_mom": 0.2
+ },
+ "vetoes": [
+  "f_spr"
+ ],
+ "card": {
+  "summary": "BTC 市佔率上升就買 BTC，下降就買山寨幣，跟著資金走。",
+  "tagline": "錢往哪邊流就買哪邊"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.2,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 360,
+  "exit_score": -0.15,
+  "min_coverage": 0.5
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:16:42.502776+00:00",
+  "from": {
+   "sides": [
+    "long"
+   ],
+   "brain": "hybrid",
+   "rules.min_coverage": 0.6,
+   "rules.buy_score": 0.35,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "sides": [
+    "long",
+    "short"
+   ],
+   "brain": "rules",
+   "rules.min_coverage": 0.5,
+   "rules.buy_score": 0.2,
+   "watchlist": [
+    "SOL",
+    "AVAX",
+    "LINK"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：買入線 +0.35 → +0.20；數據門檻 60% → 50%（有一半權重的因子有數據就能判斷）；分數低於 -0.20 時也會做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 SOL、AVAX、LINK），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

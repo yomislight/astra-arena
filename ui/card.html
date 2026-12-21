@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 策略卡</title>
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="hud.css">
+<style>
+/* Strategy cards as a card game (2026-12-15): every trader is a card in the hand at the bottom;
+   the picked one is dealt face up, big, on the left. Every number on a card comes from its bot.json and ledger. */
+.wrap{top:172px;height:650px;grid-template-columns:450px 1fr 440px;gap:30px}
+.wrap>*{min-height:0;max-height:650px}
+aside{grid-template-rows:auto 1fr;gap:18px}
+.box{padding:18px 22px}.box h3{margin-bottom:12px}
+.kp{gap:8px}.kp div{padding:9px 14px}.kp .v{font-size:26px}
+#result .wait{height:150px;font-size:22px}
+.dl{gap:10px}.dl .btn{font-size:19px;padding:10px 18px}
+#quick{background:var(--y);border-color:var(--y);color:#1a0e05;font-weight:700}#quick[hidden]{display:none}
+.qk{font:20px/1.6 var(--sans);color:var(--cream)}.qk-l{display:block;margin:6px 0 10px;color:var(--lab,#d9b48a);font-size:17px}
+.qk-t{width:100%;border-collapse:collapse;margin-bottom:18px}.qk-t th{width:7.5em;text-align:left;vertical-align:top;padding:7px 12px 7px 0;color:#a8896c;font-weight:500;white-space:nowrap}
+.qk-t td{padding:9px 0;border-bottom:1px dashed #3a2c22}.qk-t small{color:#a8896c;font-size:15px}.qk-t a{color:var(--y)}
+.qk-row{display:flex;gap:10px}.qk-row input{flex:1;min-width:0;height:50px;border-radius:10px;border:1px solid #6b4a30;background:#0a0706;color:var(--cream);font:700 19px var(--sans);padding:0 14px;outline:none}
+.qk-row input:focus{border-color:var(--y)}.qk-row .btn{flex:none;height:50px;padding:0 26px;background:var(--y);border-color:var(--y);color:#1a0e05;font-weight:700}
+.qk-msg{min-height:26px;margin:12px 0 0;font-size:18px;color:var(--lab,#d9b48a)}.qk-msg.ok{color:var(--g)}.qk-msg.err{color:var(--r)}
+.qk-safe{margin:6px 0 0;font-size:15px;color:var(--y)}
+.note{margin-top:12px;font-size:15px}
+.foot{top:118px;bottom:auto;justify-content:flex-end}
+.hd p{max-width:1300px}
+/* ---- the big card: a blueprint / data sheet (2026-12-15, the user's reference: a line-art exploded view) ----
+   hairline frame with gold corner ticks, a faint grid, the glyph drawn in outline, the factors it watches as labelled
+   parts joined to it by moving dotted leader lines, specs in a ruled table, and a 02 / 11 ‹ › bar like a cartridge picker */
+.stagecard{position:relative;perspective:1800px}
+.tc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .12s ease-out;--c:#ffa95c}
+.tc .face{position:absolute;inset:0;padding:10px;background:#050403;border:1px solid #3a2a1e;box-shadow:0 30px 80px #000c}
+.tc .face::before,.tc .face::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--y);pointer-events:none}
+.tc .face::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.tc .face::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.tc .in{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2e2219;
+  background:linear-gradient(rgba(255,196,122,.045) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,196,122,.045) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(rgba(255,196,122,.08) 1px,transparent 1px) 0 0/110px 110px,linear-gradient(90deg,rgba(255,196,122,.08) 1px,transparent 1px) 0 0/110px 110px,#070504}
+.tc .in::after{content:"";position:absolute;left:0;right:0;height:80px;top:-80px;background:linear-gradient(transparent,rgba(255,196,122,.06),transparent);animation:scan 6s linear infinite;pointer-events:none}
+@keyframes scan{to{top:110%}}
+.bp-hd{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;border-bottom:1px solid #2e2219}
+.bp-ic{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #5a4230;font:700 20px var(--pixel);color:var(--c)}
+.bp-hd i{width:1px;height:30px;background:#5a4230}
+.bp-hd .nm{flex:1;min-width:0}
+.bp-hd .nm b{display:block;font:600 26px/1.15 var(--pixel);letter-spacing:.04em;color:#fff3e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-hd .nm span{display:block;font:500 11px var(--num);letter-spacing:.28em;color:#9a8470}
+.bp-hd .mk{flex:none;padding:3px 9px;border:1px solid #5a4230;font:500 12px var(--sans);color:#e8cfae}
+.bp{position:relative;height:262px;margin:0 6px}
+.bp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bp .lead{fill:none;stroke:rgba(255,220,180,.45);stroke-width:1;stroke-dasharray:2 4;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.bp .ring{fill:none;stroke:rgba(255,220,180,.22);stroke-dasharray:3 5}
+.bp .ring2{fill:none;stroke:color-mix(in srgb,var(--c) 55%,transparent);stroke-width:1}
+.bp .tick{stroke:rgba(255,220,180,.35)}
+.bp .glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 104px/1 var(--pixel);color:transparent;-webkit-text-stroke:1.6px var(--c);
+  filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 45%,transparent));animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--c) 70%,transparent))}}
+.bp .part{position:absolute;width:118px;padding:4px 7px;border:1px solid #4a3424;background:#070504e6;font:500 12px/1.3 var(--sans);color:#e8cfae}
+.bp .part b{display:block;font:600 13px var(--num);color:var(--c)}
+.bp .part.off{color:#7d6f63;border-style:dashed}.bp .part.off b{color:#7d6f63}
+.bp .part.l{text-align:right}
+.bp .cap{position:absolute;left:10px;bottom:4px;font:500 11px var(--num);letter-spacing:.12em;color:#7d6f63}
+.bp .none{position:absolute;left:0;right:0;bottom:30px;text-align:center;font:500 13px var(--sans);color:#9a8470}
+.bp-tag{margin:0 14px;padding:10px 0 8px;border-top:1px solid #2e2219}
+.bp-tag b{display:block;font:600 17px/1.4 var(--pixel);color:#fff3e2}
+.bp-tag span{display:block;margin-top:3px;font:500 12px var(--num);letter-spacing:.06em;color:#9a8470}
+.bp-tb{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 14px 0;border:1px solid #5a4230}
+.bp-tb div{padding:7px 0 6px;text-align:center;border-left:1px solid #5a4230}.bp-tb div:first-child{border:0}
+.bp-tb b{display:block;font:600 21px var(--num);color:#fff3e2}.bp-tb span{font:500 11px var(--sans);letter-spacing:.1em;color:#9a8470}
+.bp-tb .s b{color:#ff8a94}.bp-tb .t b{color:#8fe3b4}
+.bp-nav{margin:auto 14px 14px;border:1px solid #5a4230;display:grid;grid-template-columns:92px 1fr;grid-template-rows:auto auto}
+.bp-nav .ct{padding:8px 0;text-align:center;font:600 14px var(--num);letter-spacing:.1em;color:#e8cfae;border-right:1px solid #5a4230;border-bottom:1px solid #5a4230}
+.bp-nav .tt{padding:8px 12px;font:500 14px var(--sans);color:#e8cfae;border-bottom:1px solid #5a4230;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-nav .row2{grid-column:1/-1;display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
+.bp-nav button{height:44px;border:0;background:transparent;color:#e8cfae;font:600 22px var(--sans);cursor:pointer}
+.bp-nav button:hover{color:var(--y)}
+.bp-nav .eq{height:34px;margin:5px 0;display:flex;align-items:baseline;justify-content:center;gap:10px;background:#f6ead8;color:#140b05;font:700 19px var(--num)}
+.bp-nav .eq small{font:700 14px var(--num)}.bp-nav .eq small.g{color:#0f7a45}.bp-nav .eq small.r{color:#b3202e}
+.bp-nav .eq.w{background:transparent;color:#9a8470;border:1px dashed #5a4230;font:600 15px var(--sans)}
+/* flip when a new card is dealt */
+.tc.out{transform:rotateY(90deg) scale(.96)!important;transition:transform .2s ease-in}
+.tc.deal{animation:deal .55s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes deal{from{transform:rotateY(-90deg) translateY(30px) scale(.94)}to{transform:none}}
+/* ---- the middle: the four lines ---- */
+.sc{padding:24px 32px}
+#rows{margin-top:0}
+.sc .ttl{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sc .ttl b{font:600 21px var(--pixel)}.sc .ttl span{font-size:15px;color:var(--dim)}
+.rowx{grid-template-columns:150px 1fr;padding:18px 0}
+.rowx .v{font-size:21px}
+.sc.fade #rows{animation:rows .5s ease-out}
+@keyframes rows{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---- the hand ---- */
+.hand{position:absolute;left:40px;right:40px;top:838px;height:220px}
+.hand .lbl{position:absolute;right:0;top:-4px;font:500 14px var(--sans);color:var(--dim)}
+.mc{position:absolute;top:30px;width:128px;height:162px;cursor:pointer;--c:#ffa95c;padding:0;border:1px solid #3a2a1e;
+  background:linear-gradient(rgba(255,196,122,.05) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,196,122,.05) 1px,transparent 1px) 0 0/16px 16px,#070504;
+  box-shadow:0 10px 24px #000b;transform-origin:50% 120%;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg));transition:transform .25s cubic-bezier(.2,.9,.25,1.2),border-color .25s,box-shadow .25s;
+  animation:dealin .6s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:var(--d,0s)}
+.mc::before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border:1.5px solid #8a6440;border-right:0;border-bottom:0}
+.mc::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border:1.5px solid #8a6440;border-left:0;border-top:0}
+@keyframes dealin{from{opacity:0;transform:translateY(260px) rotate(-20deg)}}
+.mc:hover{transform:translateY(-22px) rotate(0deg) scale(1.06);z-index:20;border-color:#6b4a30}
+.mc.on{transform:translateY(-30px) rotate(0deg) scale(1.08);z-index:21;border-color:var(--y);box-shadow:0 0 26px color-mix(in srgb,var(--c) 35%,transparent),0 14px 30px #000}
+.mc.on::before,.mc.on::after{border-color:var(--y)}
+.mc .g{position:absolute;left:8px;right:8px;top:8px;height:74px;display:grid;place-items:center;font:800 42px var(--pixel);color:transparent;-webkit-text-stroke:1.2px var(--c);border:1px dashed #3a2a1e}
+.mc .n{position:absolute;left:9px;right:9px;top:88px;font:600 14px/1.2 var(--pixel);color:#fff3e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .t{position:absolute;left:9px;right:9px;top:106px;font:500 11px/1.35 var(--sans);color:#9a8470;height:30px;overflow:hidden}
+.mc .e{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;border-top:1px solid #3a2a1e;font:600 12px var(--num);color:#d9c6b0;display:flex;justify-content:space-between;align-items:baseline}
+.mc .e .wt{font:500 11px var(--sans);color:#8a7c6f}
+.mc .tg{z-index:2;position:absolute;right:5px;top:5px;padding:0 5px;background:#070504;border:1px solid #5a4230;font:500 10px var(--sans);color:#ffd9a8}
+.mc .rk{z-index:2;position:absolute;left:5px;top:5px;min-width:20px;height:18px;display:grid;place-items:center;font:600 11px var(--num);color:#140b05;background:#f6ead8}
+/* the last slot: make your own card (goes to 自己配一個) */
+.mc.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed #8a6440;background:rgba(255,196,122,.03);color:var(--y);text-decoration:none}
+.mc.add b{width:46px;height:46px;display:grid;place-items:center;border:1px solid #8a6440;font:300 34px/1 var(--sans)}
+.mc.add span{font:600 14px var(--pixel)}.mc.add small{font:500 11px var(--sans);color:#9a8470}
+.mc.add:hover{background:rgba(255,196,122,.08)}
+.hand .strip{display:contents}
+/* ---- phone (2026-12-15): below 820px shared.js puts "m" on <html>; one column, in this order:
+   title · the big card · the hand as a swipe row · the rules · the result · 用這張卡. Nothing here touches the desktop. ---- */
+html.m #stage{display:flex!important;flex-direction:column;gap:16px;counter-reset:step}
+html.m nav{order:0;height:auto;gap:18px;padding:0 0 10px;margin:-4px 0 0;font-size:14px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+html.m nav .logo{font-size:17px;margin-right:4px}html.m nav .paper{font-size:12px;padding:3px 9px}
+html.m .hd{order:1;margin:0 0 2px!important;display:block!important}
+html.m .hd p{white-space:normal!important;overflow:visible!important;margin-top:6px!important}
+html.m .hd::before{left:-10px}html.m .hd::after{bottom:-8px}
+html.m .wrap{display:contents!important}
+html.m .wrap>*{max-height:none!important;min-height:0}
+/* the big card: flows at the column's width; the blueprint is drawn to that width in card.js */
+html.m .stagecard{order:2;width:100%;perspective:1200px}
+html.m .tc,html.m .tc .face{position:relative!important;inset:auto!important}
+html.m .tc .face{padding:8px;box-shadow:0 18px 40px #000b}
+html.m .tc .face::before,html.m .tc .face::after{width:18px;height:18px}
+html.m .tc .in{height:auto!important}
+html.m .bp-hd{gap:10px;padding:12px 12px 10px}
+html.m .bp-ic{width:36px;height:36px;font-size:19px}
+html.m .bp-hd i{height:28px}
+html.m .bp-hd .nm b{font-size:22px}
+html.m .bp-hd .nm span{font-size:12px;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.m .bp-hd .mk{font-size:12px;padding:3px 8px}
+html.m .bp .glyph{font-size:70px;-webkit-text-stroke-width:1.3px}
+html.m .bp .part{padding:4px 6px;font-size:12px}
+html.m .bp .part b{font-size:13px}
+html.m .bp .cap{font-size:12px;letter-spacing:.08em}
+html.m .bp .none{font-size:14px}
+html.m .bp-tag{margin:0 12px;padding:10px 0 8px}
+html.m .bp-tag b{font-size:17px}
+html.m .bp-tag span{font-size:12px;letter-spacing:.02em;line-height:1.5}
+html.m .bp-tb{margin:6px 12px 0}
+html.m .bp-tb b{font-size:20px}html.m .bp-tb span{font-size:12px}
+html.m .bp-nav{margin:14px 12px 12px;grid-template-columns:76px 1fr}
+html.m .bp-nav .ct{font-size:14px}
+html.m .bp-nav .row2{grid-template-columns:48px 1fr 48px}
+html.m .bp-nav button{height:46px;font-size:26px;touch-action:manipulation}
+html.m .bp-nav .eq{height:36px;font-size:18px;gap:8px}
+html.m .bp-nav .eq small{font-size:14px}
+html.m .bp-nav .eq.w{font-size:14px;height:auto;min-height:36px;padding:4px 6px;text-align:center;align-items:center}
+/* the hand: a row you swipe sideways inside its own box; the page itself never scrolls sideways */
+html.m .hand{order:3;position:relative!important;left:auto!important;right:auto!important;top:auto!important;height:auto!important;margin:0 -16px}
+html.m .hand .lbl{position:static!important;display:block;padding:0 16px;font-size:13px;line-height:1.5}
+html.m .hand .strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:16px 16px 14px;scroll-padding:0 16px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+html.m .hand .strip::-webkit-scrollbar{display:none}
+html.m .mc{position:relative!important;left:auto!important;top:auto!important;flex:none;width:132px;height:172px;
+  transform:none!important;box-shadow:0 8px 18px #000a;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.m .mc:hover{transform:none!important;border-color:#3a2a1e}
+html.m .mc.on{transform:translateY(-6px)!important;border-color:var(--y)}
+html.m .mc .n{font-size:15px}
+html.m .mc .t{top:107px;font-size:12px;line-height:1.35;height:33px}
+html.m .mc .e{font-size:13px}html.m .mc .e .wt{font-size:12px}
+html.m .mc .tg{font-size:12px;padding:0 5px}
+html.m .mc .rk{font-size:12px;min-width:22px;height:20px}
+html.m .mc.add{gap:6px}html.m .mc.add span{font-size:15px}html.m .mc.add small{font-size:12px;text-align:center;padding:0 8px;line-height:1.4}
+/* the rules */
+html.m .sc{order:4;padding:18px 16px 16px!important}
+html.m .sc .ttl{flex-wrap:wrap;gap:4px 10px;margin-bottom:2px}
+html.m .sc .ttl b{font-size:19px}html.m .sc .ttl span{font-size:13px;line-height:1.5}
+html.m .rowx{grid-template-columns:1fr!important;gap:8px;padding:14px 0}
+html.m .rowx .k{font-size:15px}
+html.m .rowx .k::before{font-size:14px;padding-right:10px}
+html.m .rowx .v{font-size:16px;line-height:1.55}
+html.m .chips{gap:8px}html.m .chips .chip{font-size:14px;padding:5px 10px;line-height:1.45}
+html.m .chip.w b{font-size:13px}
+html.m .hard{position:static!important;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;line-height:1.6}
+/* the result and 用這張卡 */
+html.m aside{order:5;display:flex!important;flex-direction:column;gap:16px}
+html.m .box{padding:16px!important}
+html.m .box h3{font-size:18px;margin-bottom:10px}
+html.m .box h3::before{font-size:14px;padding-right:10px}
+html.m .kp{gap:0}html.m .kp div{padding:10px 4px}
+html.m .kp .v{font-size:22px}html.m .kp .l{font-size:14px}
+html.m #result .wait{height:auto;min-height:100px;padding:16px;font-size:17px;line-height:1.5}
+html.m #result .wait small{font-size:13px}
+html.m .small{font-size:14px;line-height:1.8;margin-top:10px}
+html.m .ref{font-size:14px}
+html.m .dl{gap:10px}
+html.m .modal-box{width:calc(100% - 20px);max-width:100%}html.m .qk{font-size:16px}html.m .qk-l{font-size:14px}html.m .qk-t small{display:block;font-size:12.5px}html.m .qk-msg{font-size:15px}html.m .qk-safe{font-size:13px}
+html.m .qk-row{flex-direction:column}html.m .qk-row .btn{width:100%}html.m .qk-t th{width:auto;padding-right:8px}
+html.m .dl .btn{min-height:46px;font-size:16px!important;padding:10px 14px!important;text-align:center}
+html.m .note{font-size:13px!important;line-height:1.6}
+html.m .foot{order:6;position:static!important;justify-content:center;font-size:12px;margin-top:-4px}
+html.m .foot span:empty{display:none}
+/* rules panel: rows, then the demo note (one line, click for all of it), then the shared risk line at the bottom */
+.sc{display:flex;flex-direction:column;position:relative}.sc>.ttl{order:0}#rows{order:1}
+.demo{order:2;flex-shrink:0;margin-top:10px;padding:9px 14px;border:1px solid #6b5326;border-radius:10px;background:#16110b;color:#e9cf9c;font-size:15px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.demo b{color:#f0b450;margin-right:4px}.demo[hidden]{display:none}.demo:after{content:"　點開看全文"}
+.demo.open{white-space:normal;position:absolute;left:32px;right:32px;bottom:24px;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.7)}.demo.open:after{content:"　收起"}
+.sc .hard{order:3;flex-shrink:0;position:static;margin-top:auto;padding-top:10px;font-size:17px;line-height:1.5}
+html.m .demo{white-space:normal;position:relative;cursor:pointer}
+html.m .demo:not(.open){max-height:calc(4.65em + 9px);overflow:hidden}
+html.m .demo:not(.open):after{content:"… 點開看全文";position:absolute;right:0;bottom:9px;padding:0 14px 0 28px;background:linear-gradient(90deg,rgba(22,17,11,0),#16110b 30%);color:#f0b450;font-size:13px;line-height:23px;height:23px}
+html.m .demo.open{position:static;box-shadow:none}html.m .demo.open:after{content:"　收起";color:#f0b450;font-size:13px}
+</style>
+</head><body>
+<div id="stage" data-align-top="64">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><a href="/#race">比賽</a><a href="/live.html">實況</a><a href="/trade.html">交易拆解</a><a class="on" href="/card.html">策略卡</a><a href="/network.html?m=crypto">因子網路</a><a href="/trade.html?src=legacy">舊版回放</a><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>策略卡</h1><p>每個交易員是一張卡：它看什麼、什麼時候買、什麼時候不買、怎麼停損。點下面的牌換一張。</p></div>
+<div class="wrap">
+ <div class="stagecard"><div class="tc" id="tc"><div class="face"><div class="in" id="face"></div></div></div></div>
+ <section class="sc" id="sc"><div class="ttl"><b>卡上的規則</b><span id="ttl-sub"></span></div><div id="rows"></div><div class="hard" id="hard"></div><div class="demo" id="demo" hidden></div></section>
+ <aside>
+  <div class="box"><h3>這次的結果</h3><div id="result"></div></div>
+  <div class="box"><h3>用這張卡</h3>
+   <div class="dl"><button class="btn" id="quick">▶ 直接用這張卡上場</button><a class="btn ghost" id="mk-own" href="/build.html?m=crypto">＋ 照這張卡自己配</a><button class="btn ghost" id="pr-full">看給 AI 的指令原文</button></div>
+   <p class="note">「直接用這張卡上場」：取個名字就送上場，設定照這張卡；想自己改，就用「照這張卡自己配」。只用 Demo 資金，這是教你怎麼配置和檢驗，不是保證賺錢的方法。</p>
+  </div>
+ </aside>
+</div>
+<div class="hand" id="hand"><span class="lbl" id="hand-lbl"></span></div>
+<div class="foot"><span></span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="me.js"></script>
+<script src="card.js"></script>
+</body></html>

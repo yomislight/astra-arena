@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTRA BOT ARENA · God View</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0 24 14 35 5 26 16 40 20 26 24 35 35 24 26 20 40 16 26 5 35 14 24 0 20 14 16 5 5 16 14Z"/><path fill="#050606" d="m20 13 3 7-3 7-3-7z"/></svg>
+    <div>ASTRA <strong>BOT ARENA</strong><small>GOD VIEW</small></div>
+  </div>
+  <div class="badges">
+    <span class="badge paper">PAPER 模拟</span>
+    <span class="badge" id="mode">连接中</span>
+  </div>
+  <div class="metrics">
+    <div class="m"><span>总权益 <small>TOTAL EQUITY</small></span><b id="m-equity">—</b></div>
+    <div class="m"><span>运行中 <small>BOTS</small></span><b id="m-bots">—</b></div>
+    <div class="m"><span>决策 <small>DECISIONS</small></span><b id="m-decisions">—</b></div>
+    <div class="m"><span>成交 <small>TRADES</small></span><b id="m-trades">—</b></div>
+    <div class="m"><span>API 费用 <small>SPEND</small></span><b id="m-spend">—</b></div>
+  </div>
+  <div class="clock"><span id="clock-label">美东时间 ET</span><b id="clock">—</b></div>
+</header>
+
+<main>
+  <section id="log">
+    <h2><i data-icon="pulse"></i>事件流 <small>EVENT STREAM</small></h2>
+    <div class="filters" role="group" aria-label="筛选事件">
+      <button data-filter="all" aria-pressed="true">全部</button>
+      <button data-filter="decision" aria-pressed="false">决策</button>
+      <button data-filter="fill" aria-pressed="false">成交</button>
+      <button data-filter="missed" aria-pressed="false">漏跑</button>
+    </div>
+    <ol id="events" aria-label="事件流，最新记录在前"></ol>
+    <div id="event-empty" class="empty">正在读取本地账本…</div>
+  </section>
+
+  <section id="stage">
+    <div class="stage-top">
+      <h2><i data-icon="network"></i>策略网络 <small>STRATEGY MAP</small></h2>
+      <div class="tools">
+        <button id="motion" title="切换粒子动画" aria-label="粒子动画" aria-pressed="true"><i data-icon="motion"></i></button>
+        <button id="expand" title="展开策略网络" aria-label="展开策略网络" aria-pressed="false"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div class="field">
+      <canvas id="graph" aria-label="行情快照、模型、策略、风控及模拟撮合网络，亦可在排行榜选择策略"></canvas>
+      <div id="notice" hidden><span></span><button id="retry">重新连接</button></div>
+    </div>
+    <div class="legend">
+      <span><i></i>行情数据</span><span><i></i>模型推理</span><span><i></i>事件流向</span>
+      <span class="hint"><i data-icon="cursor"></i>点击策略查看详情</span>
+    </div>
+  </section>
+
+  <section id="side">
+    <h2><i data-icon="focus"></i>策略详情 <small>BOT INSPECTOR</small></h2>
+    <div id="inspector"><div class="empty">等待读取策略</div></div>
+    <div class="ranking">
+      <h2><i data-icon="bars"></i>排行榜 <small>LEADERBOARD</small></h2>
+      <table id="board">
+        <thead><tr><th>策略</th><th>权益 (U)</th><th>盈亏 ↓</th><th>成交</th><th>不交易</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="controls">
+    <button id="play" aria-label="暂停回放" disabled><i data-icon="pause"></i></button>
+    <div class="speeds" role="group" aria-label="回放速度">
+      <button class="speed" data-speed="1" aria-pressed="false">1×</button>
+      <button class="speed" data-speed="4" aria-pressed="true">4×</button>
+      <button class="speed" data-speed="16" aria-pressed="false">16×</button>
+    </div>
+    <span class="replay-label">事件回放</span>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="回放进度" disabled>
+    <span id="progress">— / —</span>
+  </div>
+  <div id="live-status">实时事件流</div>
+  <div class="disclaimer"><i data-icon="shield"></i>模拟交易 · 不构成投资建议</div>
+</footer>
+
+<div id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head"><span id="modal-title">SOURCE · 原始记录</span><button id="modal-close" aria-label="关闭">✕</button></div>
+    <div id="modal-file"></div>
+    <pre id="modal-body"></pre>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

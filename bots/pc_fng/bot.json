@@ -1,0 +1,79 @@
+{
+ "id": "pc_fng",
+ "name": "情緒逆向",
+ "name_hant": "情緒逆向",
+ "name_en": "CONTRARIAN",
+ "market": "crypto",
+ "color": "#f87171",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "市場恐慌時反向買（新聞數據待接）",
+ "watchlist": [
+  "BTC",
+  "SOL",
+  "ADA"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_fng": 0.5,
+  "f_news": 0.5
+ },
+ "vetoes": [
+  "f_spr"
+ ],
+ "card": {
+  "summary": "大家恐慌、新聞一片壞時反向買。新聞情緒還沒接數據源，有數據的因子只佔一半，目前照實記「數據不夠，不交易」。",
+  "tagline": "別人恐懼我貪婪"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.35,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 480,
+  "exit_score": -0.15,
+  "min_coverage": 0.5
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:16:42.502776+00:00",
+  "from": {
+   "sides": [
+    "long"
+   ],
+   "brain": "hybrid",
+   "rules.min_coverage": 0.6,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "sides": [
+    "long",
+    "short"
+   ],
+   "brain": "rules",
+   "rules.min_coverage": 0.5,
+   "watchlist": [
+    "BTC",
+    "SOL",
+    "ADA"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：數據門檻 60% → 50%（有一半權重的因子有數據就能判斷）；分數低於 -0.35 時也會做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 BTC、SOL、ADA），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

@@ -1,0 +1,18 @@
+# 钥匙和本机设定：永远不要提交
+.env
+*.env
+.env.*
+!.env.example
+!mail.env.example
+*.pem
+*.key
+config/google.json
+
+# 运行数据：账号、登录、参赛提交、比赛记录都在这里。只公开回放示例
+data/*
+!data/replay/
+
+__pycache__/
+*.pyc
+*.log
+.DS_Store

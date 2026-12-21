@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 一筆交易怎麼決定的</title>
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+/* One trade in 3 steps, in the shared kit (v2.css .hd/.ch/.pnl). */
+.wrap{position:absolute;left:40px;right:40px;top:196px;bottom:40px;display:grid;grid-template-columns:440px 1fr;gap:40px}
+.lc{display:flex;flex-direction:column;gap:20px;min-height:0}
+.list{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 0;overflow:hidden;display:flex;flex-direction:column}
+.list h3{display:none}
+#items{overflow:auto;flex:1;scrollbar-width:none}
+.it{display:grid;grid-template-columns:14px 118px 1fr;align-items:center;gap:12px;padding:10px 24px;font-size:18px;color:#b8a898;border-left:4px solid transparent}
+.it:hover{background:var(--panel)}
+.it.on{background:#1f140e;border-left-color:var(--acc);color:var(--cream)}
+.it .t{font:500 16px var(--num);color:var(--dim)}.it.on .t{color:#e3d3c0}
+.main{position:relative}
+.who{display:flex;align-items:center;gap:16px;font-size:24px;color:#e3d3c0}
+.who .av{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:800 24px var(--sans);color:#06110c}
+.who .when{color:var(--dim);font:500 22px var(--num)}
+.verdict{margin:14px 0 24px;font:800 76px/1.05 var(--sans);letter-spacing:-1px}
+.step{display:grid;grid-template-columns:64px 1fr;gap:22px;align-items:start;padding:22px 26px;margin-bottom:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:opacity .35s,transform .35s}
+.step.off{opacity:.12;transform:translateY(8px)}
+.step .n{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:700 28px var(--num);background:var(--tint);color:var(--acc);border:1px solid #5a3a22}
+.step .lab{font:600 20px var(--sans);color:var(--dim);letter-spacing:.06em}
+.step .txt{margin-top:6px;font:700 34px/1.35 var(--sans);color:var(--txt)}
+.step.g .n{background:#11291e;color:var(--g);border-color:#24503a}.step.r .n{background:#2a1416;color:var(--r);border-color:#5a2630}.step.y .n{background:#2b1d0e;color:var(--y);border-color:#5a4220}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px}
+.ctrl .src{margin-left:auto;font-size:18px}
+/* switch trader (2026-12-15): one tab per trader in this race, plus 全部 */
+.tabs{position:absolute;left:40px;right:40px;top:176px;display:flex;flex-wrap:nowrap;gap:8px;overflow:hidden}
+.tabs a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;border:1px solid #3a2e26;color:#cdbca8;font-size:15px;white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s}
+.tabs a:hover{border-color:#6b4a30}
+.tabs a.on{border-color:var(--acc);background:var(--tint);color:var(--tint-txt)}
+.tabs a i{font:600 12px var(--num);font-style:normal;color:var(--dim)}
+.tabs a.on i{color:var(--acc)}
+.tabs a.zero{opacity:.5}
+.wrap{top:236px}
+.empty{display:grid;place-items:center;height:600px;text-align:center;color:var(--dim);font-size:30px;border:1px dashed #3a2e26;border-radius:16px}
+/* phone (html.m, below 820px; mobile.css makes #stage flow): one column — title, trader tabs (wrapping), the record list
+   (a short list that scrolls inside itself), then the 3-step breakdown and its buttons. Nothing here applies on desktop. */
+html.m nav{height:auto;flex-wrap:wrap;gap:4px 16px;padding:0 0 10px;margin:0 0 16px;font-size:14px}
+html.m nav a{display:inline-flex;align-items:center;min-height:40px}
+html.m nav .logo{font-size:18px;width:100%}html.m nav .paper{margin-left:0;font-size:12px;padding:3px 10px}
+html.m .hd h1{white-space:normal!important}
+html.m .hd p{white-space:normal!important;overflow:visible!important}
+html.m .tabs{position:static!important;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;margin:4px -16px 22px;padding:0 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.m .tabs::-webkit-scrollbar{display:none}
+html.m .tabs a{flex:none}
+html.m .tabs a{min-height:40px;padding:0 11px;gap:6px;font-size:14px;box-sizing:border-box}
+html.m .tabs a i{font-size:12px}
+html.m .wrap{position:static!important;display:flex;flex-direction:column;gap:26px}
+html.m .lc{gap:12px}
+html.m .ch b{font-size:18px}html.m .ch small{font-size:13px}html.m .ch .n{font-size:14px}
+html.m .list{flex:none;padding:6px 0}
+html.m #items{flex:none;max-height:292px;-webkit-overflow-scrolling:touch}
+html.m .it{grid-template-columns:10px 104px minmax(0,1fr);gap:10px;min-height:44px;padding:0 14px;box-sizing:border-box;font-size:15px;border-left-width:3px}
+html.m .it .dot{width:10px;height:10px}
+html.m .it .t{font-size:13px}
+html.m .main{min-width:0}
+html.m .who{flex-wrap:wrap;gap:6px 12px;font-size:17px}
+html.m .who .av{width:40px;height:40px;border-radius:10px;font-size:18px}
+html.m .who .when{font-size:14px}
+html.m .who .chip{font-size:12px;padding:3px 9px}
+html.m .verdict{margin:12px 0 18px;font-size:38px;letter-spacing:-.5px;overflow-wrap:anywhere}
+html.m .step{grid-template-columns:36px minmax(0,1fr);gap:14px;padding:16px 16px;margin-bottom:12px}
+html.m .step .n{width:36px;height:36px;font-size:16px;border-radius:8px}
+html.m .step .lab{font-size:13px}
+html.m .step .txt{margin-top:4px;font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+html.m .ctrl{position:static!important;flex-wrap:wrap;gap:10px;margin-top:20px}
+html.m .ctrl .btn{flex:1 1 0;justify-content:center;min-height:46px;padding:0 8px;font-size:15px;white-space:nowrap}
+html.m .ctrl .src{flex:1 0 100%;margin-left:0;font-size:13px;line-height:1.6;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+html.m .ctrl .src a.ref{display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
+html.m .empty{height:auto;min-height:240px;padding:28px 18px;font-size:18px;line-height:1.6;box-sizing:border-box}
+html.m .empty small{font-size:14px}
+html.m .foot{position:static!important;flex-direction:column;gap:6px;margin-top:22px;font-size:13px;line-height:1.6}
+/* the ✓ source pop-up: the stage is as tall as the page here, so trade.js puts the box next to the link that opened it */
+html.m #modal{inset:0;display:block;padding:0 10px}html.m #modal[hidden]{display:none}
+html.m .modal-box{width:auto;max-height:520px;margin-top:var(--mt,80px)}
+html.m #modal-close{width:40px;height:40px}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage" data-align-top="64">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><a href="/#race">比賽</a><a href="/live.html">實況</a><a href="/trade.html" id="nav-live">交易拆解</a><a href="/card.html">策略卡</a><a href="/network.html?m=crypto">因子網路</a><a href="/trade.html?src=legacy" id="nav-legacy">舊版回放</a><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>一筆交易，3 步拆解 <small id="mkname"></small> <span id="racepick"></span></h1><p>先選一個交易員，再點左邊任何一筆：AI 看到什麼 → 風控放不放行 → 結果。也可以按自動播放。</p><p class="racenote" id="racenote"></p></div>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+ <div class="lc"><div class="ch"><span class="n">≡</span><div><b id="list-t">全部紀錄</b><small id="list-s">點一筆，右邊拆給你看</small></div></div><div class="list"><h3 id="list-h">紀錄</h3><div id="items"></div></div></div>
+ <div class="main" id="main"></div>
+</div>
+<div class="foot"><span id="src-note"></span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="trade.js"></script>
+</body></html>

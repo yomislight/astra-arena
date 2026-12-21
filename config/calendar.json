@@ -1,0 +1,5 @@
+{
+ "note": "比賽前人工核對當天的重大經濟數據（CPI、非農、FOMC 等），填進 events，再把 checked_through 改成核對到的日期（美東）。沒核對的日子，有「經濟日曆」禁止條件的交易員一律不開新倉。",
+ "checked_through": "",
+ "events": []
+}

@@ -1,0 +1,79 @@
+{
+ "id": "pc_fund",
+ "name": "資金費率反轉",
+ "name_hant": "資金費率反轉",
+ "name_en": "FUNDING FLIP",
+ "market": "crypto",
+ "color": "#22d3ee",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "做空擠成一團時反向做多",
+ "watchlist": [
+  "DOGE",
+  "XRP",
+  "LINK"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_fund": 0.6,
+  "f_oi": 0.4
+ },
+ "vetoes": [
+  "f_spr"
+ ],
+ "card": {
+  "summary": "資金費率轉負、做空的人太擠時才買，賭空方被迫回補。",
+  "tagline": "大家都在空，我反著買"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.04,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 480,
+  "exit_score": -0.15,
+  "min_coverage": 0.6
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:06:57.026920+00:00",
+  "from": {
+   "rules.buy_score": 0.3,
+   "brain": "hybrid",
+   "sides": [
+    "long"
+   ],
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "rules.buy_score": 0.04,
+   "brain": "rules",
+   "sides": [
+    "long",
+    "short"
+   ],
+   "watchlist": [
+    "DOGE",
+    "XRP",
+    "LINK"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：買入線 +0.30 → +0.04；分數低於 -0.04 時也會做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 DOGE、XRP、LINK），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

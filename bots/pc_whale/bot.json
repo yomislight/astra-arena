@@ -1,0 +1,89 @@
+{
+ "id": "pc_whale",
+ "name": "跟單 · 巨鯨",
+ "name_hant": "跟單 · 巨鯨",
+ "name_en": "COPY WHALE",
+ "market": "crypto",
+ "color": "#d6d3d1",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "跟著巨鯨錢包走（數據待接）",
+ "watchlist": [
+  "DOGE",
+  "ADA",
+  "ETH"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_vol": 0.5,
+  "f_oi": 0.5
+ },
+ "vetoes": [
+  "f_spr"
+ ],
+ "card": {
+  "summary": "跟著大戶錢包的動作走。巨鯨轉帳和交易所淨流入都要付費鏈上數據，還沒接，目前照實記「沒有可用數據，不交易」。",
+  "tagline": "大戶動我才動"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.15,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 360,
+  "exit_score": -0.15,
+  "min_coverage": 0.5
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:20:27.997535+00:00",
+  "from": {
+   "factors": {
+    "f_whale": 0.6,
+    "f_flow": 0.4
+   },
+   "brain": "hybrid",
+   "sides": [
+    "long"
+   ],
+   "rules.min_coverage": 0.6,
+   "rules.buy_score": 0.35,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "factors": {
+    "f_vol": 0.5,
+    "f_oi": 0.5
+   },
+   "brain": "rules",
+   "sides": [
+    "long",
+    "short"
+   ],
+   "rules.min_coverage": 0.5,
+   "rules.buy_score": 0.15,
+   "watchlist": [
+    "DOGE",
+    "ADA",
+    "ETH"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：巨鯨轉帳、交易所淨流入要付費鏈上數據，還沒接，先用公開的「成交量放大」和「持倉量變化」代替大戶動向——這是代用指標，不是真的鏈上數據；買入線 +0.35 → +0.15，低於 -0.15 時做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 DOGE、ADA、ETH），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

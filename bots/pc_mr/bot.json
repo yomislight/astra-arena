@@ -1,0 +1,80 @@
+{
+ "id": "pc_mr",
+ "name": "均值回歸",
+ "name_hant": "均值回歸",
+ "name_en": "MEAN REVERT",
+ "market": "crypto",
+ "color": "#e879f9",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "跌離平均太遠時買，等它回來",
+ "watchlist": [
+  "ETH",
+  "LINK",
+  "ADA"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_mr": 0.6,
+  "f_rsi": 0.4
+ },
+ "vetoes": [
+  "f_spr",
+  "f_btc"
+ ],
+ "card": {
+  "summary": "價格跌離平均太遠、RSI 跌過頭時買，等它彈回平均就走；BTC 大跌時不接刀。",
+  "tagline": "跌過頭才撿，彈回就走"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.25,
+  "stop_pct": 1.0,
+  "reward_risk": 1.5,
+  "max_hold_min": 120,
+  "exit_score": -0.15,
+  "min_coverage": 0.6
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:06:57.026920+00:00",
+  "from": {
+   "rules.buy_score": 0.4,
+   "brain": "hybrid",
+   "sides": [
+    "long"
+   ],
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "rules.buy_score": 0.25,
+   "brain": "rules",
+   "sides": [
+    "long",
+    "short"
+   ],
+   "watchlist": [
+    "ETH",
+    "LINK",
+    "ADA"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：買入線 +0.40 → +0.25；分數低於 -0.25 時也會做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 ETH、LINK、ADA），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

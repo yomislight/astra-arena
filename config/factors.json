@@ -1,0 +1,873 @@
+{
+ "note": "因子定義（美股、加密貨幣兩個市場）。keywords 只用來從舊版 Astra 的決策文字（簡體）辨識提到哪些因子，是關鍵字比對，不是原系統的權重。 標 data:false 的因子和數據源還沒接上資料，只列在目錄上，不參與計算。",
+ "sources": [
+  {
+   "id": "s1",
+   "name": "幣安",
+   "sub": "只讀報價",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "5M K 線",
+   "sub": "6 支美股",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "經濟日曆",
+   "sub": "通膨數據 · 利率會議",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "新聞",
+   "sub": "宏觀 · 個股",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "s5",
+   "name": "利率 / 商品",
+   "sub": "十年期利率 · 原油 · 美元",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "持倉申報",
+   "sub": "13F · 國會",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "c1",
+   "name": "幣安現貨",
+   "sub": "只讀報價",
+   "markets": [
+    "crypto"
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "5M K 線",
+   "sub": "10 種主流幣",
+   "markets": [
+    "crypto"
+   ]
+  },
+  {
+   "id": "c3",
+   "name": "衍生品數據",
+   "sub": "資金費率 · 持倉量（只讀）",
+   "markets": [
+    "crypto"
+   ]
+  },
+  {
+   "id": "c4",
+   "name": "鏈上 / 情緒",
+   "sub": "交易所流向 · 恐懼貪婪",
+   "markets": [
+    "crypto"
+   ]
+  },
+  {
+   "id": "c5",
+   "name": "期權市場",
+   "sub": "隱含波動 · 未平倉（只讀）",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "c6",
+   "name": "社群聲量",
+   "sub": "X · Reddit 討論熱度",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "c7",
+   "name": "穩定幣與巨鯨",
+   "sub": "穩定幣增發 · 大額轉帳",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "s7",
+   "name": "選擇權市場",
+   "sub": "看跌看漲比 · 預期波動",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "s8",
+   "name": "內部人 · 分析師",
+   "sub": "高層買賣 · 評級調整",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "s9",
+   "name": "放空數據",
+   "sub": "空單比例 · 借券費",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  }
+ ],
+ "factors": [
+  {
+   "id": "f_mom",
+   "name": "價格動能",
+   "source": {
+    "us": "s2",
+    "crypto": "c2"
+   },
+   "keywords": [
+    "前收",
+    "昨收",
+    "昨日收盘",
+    "上涨",
+    "下跌",
+    "涨幅",
+    "相对强",
+    "偏强",
+    "偏弱",
+    "走弱",
+    "回落",
+    "反弹"
+   ],
+   "short": "比昨天漲還是跌",
+   "plain": "今天的價格比昨天收盤漲了還是跌了、漲跌幅有多大",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_vwap",
+   "name": "離平均成本多遠",
+   "source": {
+    "us": "s2",
+    "crypto": "c2"
+   },
+   "keywords": [
+    "VWAP"
+   ],
+   "short": "價格 vs 今天的平均成本",
+   "plain": "今天所有成交的平均價格，可以想成大家今天的平均成本；價格在它上面代表買的人比較強",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_vol",
+   "name": "成交量放大",
+   "source": {
+    "us": "s2",
+    "crypto": "c2"
+   },
+   "keywords": [
+    "成交量",
+    "量速",
+    "放量",
+    "量价"
+   ],
+   "short": "成交量比平常多嗎",
+   "plain": "現在的成交量比平常同一時段多還是少；量大代表有人真的在買賣",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_orb",
+   "name": "開盤區間",
+   "source": "s2",
+   "keywords": [
+    "开盘区间",
+    "日内区间",
+    "日内高点",
+    "日内高位",
+    "高开"
+   ],
+   "short": "有沒有突破開盤高低點",
+   "plain": "開盤頭一段時間的最高價和最低價，突破了常被當成方向訊號",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "f_rsi",
+   "name": "漲跌過頭",
+   "source": {
+    "us": "s2",
+    "crypto": "c2"
+   },
+   "keywords": [
+    "RSI",
+    "超买",
+    "超卖"
+   ],
+   "short": "短期漲過頭或跌過頭",
+   "plain": "衡量最近漲得太快或跌得太快的程度",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_mr",
+   "name": "均值偏離",
+   "source": {
+    "us": "s2",
+    "crypto": "c2"
+   },
+   "keywords": [
+    "均值回归",
+    "均值偏离"
+   ],
+   "short": "離平均價太遠會拉回",
+   "plain": "價格離最近的平均水準有多遠，太遠可能會被拉回來",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_spr",
+   "name": "點差",
+   "source": {
+    "us": "s1",
+    "crypto": "c1"
+   },
+   "keywords": [
+    "点差",
+    "价差"
+   ],
+   "short": "買賣價差，太大就先虧",
+   "plain": "同一時間的買價和賣價差多少；差太大，一買一賣就先虧掉",
+   "markets": [
+    "us",
+    "crypto"
+   ],
+   "veto_label": "點差太大"
+  },
+  {
+   "id": "f_mkt",
+   "name": "大盤方向",
+   "source": "s1",
+   "keywords": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "宽基",
+    "指数",
+    "期指",
+    "股指期货",
+    "美股期货",
+    "大盘",
+    "广度"
+   ],
+   "short": "大盤指數往哪走",
+   "plain": "SPY、QQQ 這些代表整體市場的指數今天往哪個方向走",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "f_sec",
+   "name": "板塊強弱",
+   "source": "s2",
+   "keywords": [
+    "板块",
+    "科技偏弱"
+   ],
+   "short": "同行業整體強不強",
+   "plain": "同一行業的股票今天整體是強還是弱",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "f_cal",
+   "name": "經濟日曆",
+   "source": {
+    "us": "s3",
+    "crypto": "s3"
+   },
+   "keywords": [
+    "CPI",
+    "FOMC",
+    "会议",
+    "纪要",
+    "PMI",
+    "GDP",
+    "初请",
+    "ISM",
+    "工业生产",
+    "新屋销售",
+    "贸易逆差",
+    "服务业数据",
+    "宏观事件",
+    "事件风险",
+    "加息"
+   ],
+   "short": "有沒有 CPI、利率會議",
+   "plain": "今天有沒有 CPI、聯準會利率會議這類會讓市場大動的數據或事件",
+   "markets": [
+    "us",
+    "crypto"
+   ],
+   "veto_label": "有大數據公布"
+  },
+  {
+   "id": "f_ern",
+   "name": "財報日",
+   "source": "s3",
+   "keywords": [
+    "财报"
+   ],
+   "short": "快公布財報了嗎",
+   "plain": "公司是不是快要公布財報，財報前後價格容易大跳",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_news",
+   "name": "新聞情緒",
+   "source": {
+    "us": "s4",
+    "crypto": "s4"
+   },
+   "keywords": [
+    "停火",
+    "会晤",
+    "官员讲话",
+    "新闻"
+   ],
+   "short": "新聞偏好還是偏壞",
+   "plain": "和市場或個股有關的新聞，整體是利多還是利空",
+   "markets": [
+    "us",
+    "crypto"
+   ],
+   "data": false,
+   "veto_label": "有壞新聞"
+  },
+  {
+   "id": "f_rate",
+   "name": "美國十年期利率",
+   "source": {
+    "us": "s5",
+    "crypto": "s5"
+   },
+   "keywords": [
+    "收益率",
+    "美债",
+    "利率"
+   ],
+   "short": "利率升高，股市常被壓",
+   "plain": "美國十年期公債利率；升得太快通常會壓股市",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_oil",
+   "name": "原油",
+   "source": "s5",
+   "keywords": [
+    "油价",
+    "原油"
+   ],
+   "short": "油價漲跌",
+   "plain": "原油價格的變化，影響能源股，也影響通膨預期",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "f_dxy",
+   "name": "美元指數",
+   "source": {
+    "us": "s5",
+    "crypto": "s5"
+   },
+   "keywords": [
+    "美元指数",
+    "DXY"
+   ],
+   "short": "美元強弱",
+   "plain": "美元相對其他主要貨幣的強弱，影響資金流向",
+   "markets": [
+    "us",
+    "crypto"
+   ]
+  },
+  {
+   "id": "f_13f",
+   "name": "機構持倉",
+   "source": "s6",
+   "keywords": [
+    "13F"
+   ],
+   "short": "大基金季報買了什麼",
+   "plain": "大型基金每季申報（13F）的持倉變化",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_cong",
+   "name": "國會交易",
+   "source": "s6",
+   "keywords": [
+    "国会"
+   ],
+   "short": "國會議員申報的買賣",
+   "plain": "美國國會議員依法申報的股票買賣紀錄",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_vix",
+   "name": "股市恐慌指數",
+   "source": "s1",
+   "keywords": [
+    "VIX",
+    "波动率"
+   ],
+   "short": "市場恐慌程度",
+   "plain": "波動率指數，數字越高代表市場越緊張",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "id": "f_btc",
+   "name": "BTC 方向",
+   "source": "c2",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "龍頭 BTC 往哪走",
+   "plain": "比特幣是整個加密市場的大盤，其他幣常跟著它走"
+  },
+  {
+   "id": "f_dom",
+   "name": "BTC 市佔率",
+   "source": "c4",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "資金在 BTC 還是山寨幣",
+   "plain": "BTC 市值占整個加密市場的比例；上升代表資金往 BTC 集中"
+  },
+  {
+   "id": "f_fund",
+   "name": "資金費率",
+   "source": "c3",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "做多的人擠不擠",
+   "plain": "永續合約多空雙方互付的費率；很高代表做多的人太擠，容易被洗",
+   "veto_label": "做多的人太擠"
+  },
+  {
+   "id": "f_oi",
+   "name": "持倉量變化",
+   "source": "c3",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "合約裡的錢在進還是出",
+   "plain": "合約市場未平倉的總量；價格漲、持倉量也漲，代表新資金在進場"
+  },
+  {
+   "id": "f_flow",
+   "name": "交易所淨流入",
+   "source": "c4",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "幣往交易所搬，可能要賣",
+   "plain": "鏈上幣從錢包流進交易所的淨量；大量流入常代表有人準備賣",
+   "data": false,
+   "veto_label": "大量幣轉進交易所"
+  },
+  {
+   "id": "f_fng",
+   "name": "恐懼貪婪指數",
+   "source": "c4",
+   "markets": [
+    "crypto"
+   ],
+   "keywords": [],
+   "short": "市場情緒冷或熱",
+   "plain": "0 到 100 的情緒指數；太貪婪容易追高，太恐懼常是低點附近"
+  },
+  {
+   "id": "f_liq",
+   "name": "清算量",
+   "source": "c3",
+   "keywords": [],
+   "short": "剛剛有沒有大量爆倉",
+   "plain": "合約有人被強制平倉的金額；突然很大，代表行情正在劇烈甩動",
+   "markets": [
+    "crypto"
+   ],
+   "data": false,
+   "veto_label": "剛有大量爆倉，先不追"
+  },
+  {
+   "id": "f_ls",
+   "name": "多空比",
+   "source": "c3",
+   "keywords": [],
+   "short": "做多的人多還是做空的人多",
+   "plain": "合約帳戶裡做多和做空的人數比例；一邊倒的時候容易反向",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_basis",
+   "name": "期現基差",
+   "source": "c3",
+   "keywords": [],
+   "short": "合約比現貨貴多少",
+   "plain": "永續合約價格比現貨高或低多少；很高代表大家很急著做多",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_ethbtc",
+   "name": "ETH/BTC 比值",
+   "source": "c2",
+   "keywords": [],
+   "short": "以太幣比比特幣強還是弱",
+   "plain": "以太幣對比特幣的價格比；往上代表資金往山寨幣跑",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_ivc",
+   "name": "隱含波動率",
+   "source": "c5",
+   "keywords": [],
+   "short": "市場預期接下來會不會大波動",
+   "plain": "從期權價格算出來的預期波動；越高代表大家越覺得會大漲或大跌",
+   "markets": [
+    "crypto"
+   ],
+   "data": false,
+   "veto_label": "預期波動太大，先不進場"
+  },
+  {
+   "id": "f_social",
+   "name": "社群熱度",
+   "source": "c6",
+   "keywords": [],
+   "short": "大家是不是突然都在討論",
+   "plain": "X、Reddit 上提到這個幣的次數；暴增常常是行情的尾巴",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_stable",
+   "name": "穩定幣增發",
+   "source": "c7",
+   "keywords": [],
+   "short": "有沒有新錢準備進場",
+   "plain": "USDT、USDC 新發行的數量；增加代表有新資金準備買幣",
+   "markets": [
+    "crypto"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_whale",
+   "name": "巨鯨轉帳",
+   "source": "c7",
+   "keywords": [],
+   "short": "大戶有沒有把幣轉進交易所",
+   "plain": "大額錢包把幣轉進交易所，常常是準備賣",
+   "markets": [
+    "crypto"
+   ],
+   "data": false,
+   "veto_label": "大戶正把幣轉進交易所，先不買"
+  },
+  {
+   "id": "f_gap",
+   "name": "跳空缺口",
+   "source": "s2",
+   "keywords": [],
+   "short": "開盤跟昨天收盤差多少",
+   "plain": "今天開盤價和昨天收盤價的落差；跳太多容易回補",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_breadth",
+   "name": "市場寬度",
+   "source": "s1",
+   "keywords": [],
+   "short": "今天漲的股票多還是跌的多",
+   "plain": "整個市場上漲家數和下跌家數的比例；只有少數股票在漲時要小心",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_pcr",
+   "name": "看跌看漲比",
+   "source": "s7",
+   "keywords": [],
+   "short": "買保險的人多不多",
+   "plain": "賣權和買權的成交比；越高代表越多人在買跌的保險",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_ivu",
+   "name": "隱含波動",
+   "source": "s7",
+   "keywords": [],
+   "short": "市場預期這支股票會不會大波動",
+   "plain": "從選擇權價格算出來的預期波動；財報前常常變很高",
+   "markets": [
+    "us"
+   ],
+   "data": false,
+   "veto_label": "預期波動太大，先不進場"
+  },
+  {
+   "id": "f_insider",
+   "name": "內部人買賣",
+   "source": "s8",
+   "keywords": [],
+   "short": "公司高層自己有沒有買賣",
+   "plain": "董事、高管申報的買進賣出；自己掏錢買通常是好消息",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_rating",
+   "name": "分析師調評",
+   "source": "s8",
+   "keywords": [],
+   "short": "分析師剛調高還是調低",
+   "plain": "券商分析師最近調高或調低評級、目標價",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  },
+  {
+   "id": "f_si",
+   "name": "空單比例",
+   "source": "s9",
+   "keywords": [],
+   "short": "放空這支股票的人多不多",
+   "plain": "流通股裡被借去放空的比例；很高時容易軋空大漲",
+   "markets": [
+    "us"
+   ],
+   "data": false
+  }
+ ],
+ "pending": [
+  {
+   "id": "p_mr",
+   "name": "均值回歸",
+   "name_en": "MEAN REVERT",
+   "factors": [
+    "f_mr",
+    "f_rsi"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_orb",
+   "name": "開盤突破",
+   "name_en": "OPENING RANGE",
+   "factors": [
+    "f_orb",
+    "f_vol"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_evt",
+   "name": "事件驅動",
+   "name_en": "EVENT",
+   "factors": [
+    "f_cal",
+    "f_news"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_sec",
+   "name": "板塊輪動",
+   "name_en": "SECTOR",
+   "factors": [
+    "f_sec",
+    "f_mkt"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_ern",
+   "name": "財報漂移",
+   "name_en": "EARNINGS",
+   "factors": [
+    "f_ern",
+    "f_news"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_macro",
+   "name": "宏觀對沖",
+   "name_en": "MACRO",
+   "factors": [
+    "f_rate",
+    "f_oil",
+    "f_dxy"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_cp1",
+   "name": "跟單 · 聰明錢",
+   "name_en": "COPY 13F",
+   "factors": [
+    "f_13f"
+   ],
+   "market": "us"
+  },
+  {
+   "id": "p_cp2",
+   "name": "跟單 · 國會",
+   "name_en": "COPY CONGRESS",
+   "factors": [
+    "f_cong"
+   ],
+   "market": "us"
+  }
+ ],
+ "markets": [
+  {
+   "id": "us",
+   "name": "美股",
+   "name_en": "US STOCKS",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "NVDA",
+    "XOM",
+    "JPM"
+   ],
+   "hours": "美東 09:30–16:00，週一到週五",
+   "sub": "6 支美股",
+   "sources": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9"
+   ]
+  },
+  {
+   "id": "crypto",
+   "name": "加密貨幣",
+   "name_en": "CRYPTO",
+   "symbols": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP",
+    "DOGE",
+    "ADA",
+    "AVAX",
+    "LINK",
+    "TRX"
+   ],
+   "hours": "24 小時不休市",
+   "sub": "現貨＋永續合約（模擬），可以做空",
+   "sources": [
+    "c1",
+    "c2",
+    "s3",
+    "s4",
+    "s5",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7"
+   ]
+  }
+ ]
+}

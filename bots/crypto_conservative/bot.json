@@ -1,0 +1,233 @@
+{
+ "id": "crypto_conservative",
+ "name": "保守派",
+ "name_hant": "保守派",
+ "name_en": "GUARDIAN",
+ "market": "crypto",
+ "color": "#6aa9ff",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "只在把握很高时进场，大部分时间空仓",
+ "watchlist": [
+  "BTC",
+  "ETH",
+  "BNB"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_btc": 0.4,
+  "f_dom": 0.3,
+  "f_fng": 0.3
+ },
+ "vetoes": [
+  "f_cal",
+  "f_news",
+  "f_spr",
+  "f_flow"
+ ],
+ "card": {
+  "summary": "只在把握很高時進場，大部分時間空倉。",
+  "tagline": "有大事件就不出手"
+ },
+ "brain": "hybrid",
+ "rules": {
+  "buy_score": 0.5,
+  "exit_score": -0.05,
+  "min_coverage": 0.7,
+  "stop_pct": 1.0,
+  "reward_risk": 2.5,
+  "max_hold_min": 360
+ },
+ "astra_rules": {
+  "summary": "等上漲途中回落再轉強才買",
+  "signal": {
+   "all": [
+    {
+     "ind": "ret_4h",
+     "op": ">=",
+     "value": 0.45
+    },
+    {
+     "ind": "price",
+     "op": ">",
+     "ref": "ema_50"
+    },
+    {
+     "ind": "ret_15m",
+     "op": "<=",
+     "value": -0.1
+    },
+    {
+     "ind": "ret_5m",
+     "op": ">=",
+     "value": 0.08
+    }
+   ],
+   "any": [],
+   "rank_by": "ret_4h",
+   "rank_desc": true
+  },
+  "vetoes": [
+   {
+    "ind": "spread_bps",
+    "op": ">",
+    "value": 6,
+    "if_missing": "block",
+    "plain": "買賣價差超過 0.06% 或報價不全"
+   },
+   {
+    "ind": "btc_ret_60m",
+    "op": "<=",
+    "value": -0.6,
+    "if_missing": "block",
+    "plain": "比特幣一小時跌幅至少 0.6% 或缺少行情"
+   },
+   {
+    "ind": "ret_15m",
+    "op": "<",
+    "value": -0.65,
+    "if_missing": "block",
+    "plain": "十五分鐘跌逾 0.65%，回落太深"
+   }
+  ],
+  "exit": {
+   "stop": {
+    "type": "pct",
+    "value": 0.75
+   },
+   "take_profit": {
+    "type": "pct",
+    "value": 1.6
+   },
+   "trail": {
+    "activate_pct": 1.0,
+    "giveback_pct": 0.4
+   },
+   "max_hold_min": 240,
+   "exit_when_any": [
+    {
+     "ind": "price",
+     "op": "<",
+     "ref": "ema_50"
+    }
+   ]
+  },
+  "cooldown_min_after_exit": 60,
+  "max_entries_per_24h": 3,
+  "ai": {
+   "checkin_min": 180,
+   "may_buy_without_signal": false,
+   "may_close_early": false,
+   "size_pct_of_max": [
+    30,
+    60
+   ],
+   "direct_on_signal": true
+  },
+  "trader_brief": "你只用虛擬資金買入現貨。十五分鐘仍下跌、最後五分鐘已回升，正是要找的走勢。只看合格訊號中四小時漲幅第一名。無訊號、任何禁止條件成立、有持倉、冷卻中、次數用完或風控不允許，一律不買。其餘情況原則上買入。若比特幣一小時跌幅達 0.4% 且候選幣十五分鐘跌幅達 0.5%，可因兩者同時走弱放棄。比特幣一小時沒跌且候選幣十五分鐘跌幅不超過 0.35%，可用風控上限的 60%，其餘用 30%。不追加新聞核查、等待下一根確認或要求未列資料。賣出交給程式。依指定格式回覆，用一句白話引用本輪回落與回升幅度或具體阻擋原因，不編造行情。",
+  "short": {
+   "signal": {
+    "all": [
+     {
+      "ind": "ret_4h",
+      "op": "<=",
+      "value": -0.45
+     },
+     {
+      "ind": "price",
+      "op": "<",
+      "ref": "ema_50"
+     },
+     {
+      "ind": "ret_15m",
+      "op": ">=",
+      "value": 0.1
+     },
+     {
+      "ind": "ret_5m",
+      "op": "<=",
+      "value": -0.08
+     }
+    ],
+    "any": [],
+    "rank_by": "ret_4h",
+    "rank_desc": false
+   },
+   "vetoes": [
+    {
+     "ind": "spread_bps",
+     "op": ">",
+     "value": 6,
+     "if_missing": "block",
+     "plain": "價差太大"
+    },
+    {
+     "ind": "btc_ret_60m",
+     "op": ">=",
+     "value": 0.6,
+     "if_missing": "ignore",
+     "plain": "比特幣一小時漲了至少 0.6%，不逆勢做空"
+    },
+    {
+     "ind": "ret_15m",
+     "op": ">",
+     "value": 0.65,
+     "if_missing": "block",
+     "plain": "十五分鐘反彈太猛，先不空"
+    }
+   ],
+   "exit": {
+    "stop": {
+     "type": "pct",
+     "value": 0.75
+    },
+    "take_profit": {
+     "type": "pct",
+     "value": 1.6
+    },
+    "trail": {
+     "activate_pct": 1.0,
+     "giveback_pct": 0.4
+    },
+    "max_hold_min": 240,
+    "exit_when_any": [
+     {
+      "ind": "price",
+      "op": ">",
+      "ref": "ema_50"
+     }
+    ]
+   }
+  }
+ },
+ "astra_rules_source": {
+  "file": "data/design/crypto_strategy/rules.json",
+  "designed_by": "gpt-6.3-astra",
+  "installed_at": "2026-12-14T11:31:25.321229+00:00"
+ },
+ "demo_tuning": {
+  "at": "2026-12-16T02:20:27.997535+00:00",
+  "from": {
+   "astra_rules.short": null,
+   "astra_rules.ai.direct_on_signal": false,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "astra_rules.short": "跟做多對稱",
+   "astra_rules.ai.direct_on_signal": true,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "BNB"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：加上做空：4 小時跌 0.45% 以上、價格在 50 根均線下、15 分鐘反彈後 5 分鐘又轉跌就做空（做空規則由 Claude 照它的做多規則對稱寫的，不是 Astra 設計）；每個交易員分到不同的 3 個幣（這位看 BTC、ETH、BNB），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

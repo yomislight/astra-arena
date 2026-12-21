@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "designed_by": "TEST — 測試用，不是 GPT-6.3 Astra 設計的規則，只能用在測試資料夾",
+ "bots": {
+  "crypto_momentum": {
+   "summary": "測試用：門檻放寬，確認流程會走到 AI",
+   "signal": {"all": [{"ind": "ret_60m", "op": ">=", "value": 0.05}, {"ind": "price", "op": ">", "ref": "ema_21"}], "any": [], "rank_by": "ret_60m", "rank_desc": true},
+   "vetoes": [
+    {"ind": "spread_bps", "op": ">", "value": 10, "if_missing": "block", "plain": "價差太大"},
+    {"ind": "funding_rate", "op": ">", "value": 0.05, "if_missing": "ignore", "plain": "資金費率太高，做多太擠"}
+   ],
+   "exit": {"stop": {"type": "atr", "mult": 2.0, "min_pct": 0.5, "max_pct": 2.0}, "take_profit": {"type": "rr", "value": 2.0},
+            "trail": {"activate_pct": 0.8, "giveback_pct": 0.4}, "max_hold_min": 240,
+            "exit_when_any": [{"ind": "px_vs_ema_21", "op": "<", "value": -0.5}]},
+   "cooldown_min_after_exit": 20,
+   "max_entries_per_24h": 8,
+   "ai": {"checkin_min": 30, "may_buy_without_signal": false, "may_close_early": true, "size_pct_of_max": [25, 100]},
+   "trader_brief": "測試用指令：你是動能派交易員，只在價格往上衝、成交量跟上時才買；拿不準就不買。"
+  },
+  "crypto_conservative": {
+   "summary": "測試用：定時檢查也能問 AI",
+   "signal": {"all": [{"ind": "rsi_14", "op": "<=", "value": 45}, {"ind": "btc_ret_4h", "op": ">", "value": -1.5}], "any": [], "rank_by": "rsi_14", "rank_desc": false},
+   "vetoes": [
+    {"ind": "spread_bps", "op": ">", "value": 8, "if_missing": "block", "plain": "價差太大"},
+    {"ind": "econ_event_min", "op": "<", "value": 90, "if_missing": "ignore", "plain": "重大經濟數據前後不買"}
+   ],
+   "exit": {"stop": {"type": "pct", "value": 1.0}, "take_profit": {"type": "pct", "value": 1.5}, "trail": null, "max_hold_min": 360, "exit_when_any": []},
+   "cooldown_min_after_exit": 60,
+   "max_entries_per_24h": 4,
+   "ai": {"checkin_min": 30, "may_buy_without_signal": true, "may_close_early": false, "size_pct_of_max": [20, 60]},
+   "trader_brief": "測試用指令：你是保守派交易員，只有在大盤穩、價格回檔到便宜位置時才考慮買，大部分時間不買。"
+  }
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "bot": "legacy_astra",
+ "start_equity": 10000.0,
+ "equity": 9980.5698,
+ "equity_recorded": 9980.5697587,
+ "positions": [],
+ "fills": [
+  {
+   "ts": "2026-09-24T16:05:06.136947+00:00",
+   "action": "open_long",
+   "symbol": "XOM",
+   "quantity": 6.081508759,
+   "price": 164.43288,
+   "fee": 0.9999999999875959,
+   "pnl": null,
+   "reason": "strategy_entry",
+   "ref": {
+    "file": "05-交易记录-data/paper-ledger.json",
+    "key": "PAPER-20260924-0001-OPEN"
+   },
+   "planned_loss": 6.651468611304706,
+   "bid": 164.35,
+   "ask": 164.4,
+   "equity_after": 9997.49646859
+  },
+  {
+   "ts": "2026-09-24T18:02:30.273610+00:00",
+   "action": "close",
+   "symbol": "XOM",
+   "quantity": 6.081508759,
+   "price": 162.407512,
+   "fee": 0.9876827067553976,
+   "pnl": -14.304975938941306,
+   "reason": "stop",
+   "ref": {
+    "file": "05-交易记录-data/paper-ledger.json",
+    "key": "PAPER-20260924-0002-CLOSE"
+   },
+   "bid": 162.44,
+   "ask": 162.49,
+   "equity_after": 9985.69502406
+  },
+  {
+   "ts": "2026-09-30T16:10:13.942798+00:00",
+   "action": "open_long",
+   "symbol": "AAPL",
+   "quantity": 2.966325589,
+   "price": 337.11741,
+   "fee": 0.9999999997804044,
+   "pnl": null,
+   "reason": "strategy_entry",
+   "ref": {
+    "file": "05-交易记录-data/paper-ledger.json",
+    "key": "PAPER-20260930-0003-OPEN"
+   },
+   "planned_loss": 5.510425016590114,
+   "bid": 337.01,
+   "ask": 337.05,
+   "equity_after": 9983.37672964
+  },
+  {
+   "ts": "2026-09-30T18:02:34.962543+00:00",
+   "action": "close",
+   "symbol": "AAPL",
+   "quantity": 2.966325589,
+   "price": 336.062774,
+   "fee": 0.9968716060265239,
+   "pnl": -5.125265359687532,
+   "reason": "thesis_invalid",
+   "ref": {
+    "file": "05-交易记录-data/paper-ledger.json",
+    "key": "PAPER-20260930-0004-CLOSE"
+   },
+   "bid": 336.13,
+   "ask": 336.17,
+   "equity_after": 9980.5697587
+  }
+ ],
+ "curve": [
+  {
+   "ts": "2026-09-15T12:00:00+00:00",
+   "equity": 10000.0
+  },
+  {
+   "ts": "2026-09-24T18:02:30.273610+00:00",
+   "equity": 9985.695
+  },
+  {
+   "ts": "2026-09-30T18:02:34.962543+00:00",
+   "equity": 9980.5698
+  },
+  {
+   "ts": "2026-10-23T19:45:52+00:00",
+   "equity": 9980.5698
+  }
+ ],
+ "ref": {
+  "file": "05-交易记录-data/current-state.json",
+  "key": "equity_usdt"
+ }
+}

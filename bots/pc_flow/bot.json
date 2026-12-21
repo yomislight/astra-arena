@@ -1,0 +1,92 @@
+{
+ "id": "pc_flow",
+ "name": "鏈上資金流",
+ "name_hant": "鏈上資金流",
+ "name_en": "ON-CHAIN FLOW",
+ "market": "crypto",
+ "color": "#14b8a6",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "看鏈上資金流向（數據待接）",
+ "watchlist": [
+  "XRP",
+  "TRX",
+  "BNB"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_oi": 0.4,
+  "f_vol": 0.3,
+  "f_dom": 0.3
+ },
+ "vetoes": [
+  "f_spr",
+  "f_flow"
+ ],
+ "card": {
+  "summary": "看幣從交易所流出還是流入；交易所淨流入要付費鏈上數據，還沒接，所以目前照實記「數據不夠，不交易」。",
+  "tagline": "幣離開交易所才買"
+ },
+ "brain": "rules",
+ "rules": {
+  "buy_score": 0.15,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 360,
+  "exit_score": -0.15,
+  "min_coverage": 0.5
+ },
+ "sides": [
+  "long",
+  "short"
+ ],
+ "ai": {
+  "max_calls_24h": 6,
+  "min_gap_min": 15
+ },
+ "source": "system",
+ "designed_by": "比賽程式對話依 config/factors.json 的待上線配置寫成（不是 GPT-6.3 Astra 設計）；分數、禁止條件、停損由程式照規則算，brain=hybrid 時 GPT-6.3 只確認規則已經通過的買入",
+ "demo_tuning": {
+  "at": "2026-12-16T02:20:27.997535+00:00",
+  "from": {
+   "factors": {
+    "f_flow": 0.6,
+    "f_dom": 0.4
+   },
+   "brain": "hybrid",
+   "sides": [
+    "long"
+   ],
+   "rules.min_coverage": 0.6,
+   "rules.buy_score": 0.35,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "factors": {
+    "f_oi": 0.4,
+    "f_vol": 0.3,
+    "f_dom": 0.3
+   },
+   "brain": "rules",
+   "sides": [
+    "long",
+    "short"
+   ],
+   "rules.min_coverage": 0.5,
+   "rules.buy_score": 0.15,
+   "watchlist": [
+    "XRP",
+    "TRX",
+    "BNB"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：交易所淨流入要付費數據，還沒接，先用公開的「持倉量變化」和「成交量放大」代替——這是代用指標，不是真的鏈上數據；買入線 +0.35 → +0.15，低於 -0.15 時做空（模擬永續合約 1 倍）；每個交易員分到不同的 3 個幣（這位看 XRP、TRX、BNB），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

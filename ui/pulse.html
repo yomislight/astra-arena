@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 即時儀表板</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+/* Live dashboard: moving panels, every number read from /api/state (the race records).
+   No record -> 待命. Nothing here is a forecast or a promise. */
+.c{position:absolute}
+.pnl{padding:18px 22px}
+.k{font:500 14px var(--sans);color:var(--dim);letter-spacing:.04em}
+.h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.h b{font:600 21px var(--pixel);color:var(--txt)}.h small{font:500 13px var(--mono);color:var(--faint);letter-spacing:.06em}
+/* A: total */
+#tot .big{font:700 64px/1.1 var(--num);color:var(--cream);letter-spacing:-.01em}
+#tot .dl{font:600 24px var(--num);margin-left:12px}
+#tot .bots{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+#tot .bt{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:12px;height:44px;padding:0 12px}
+#tot .bt span{font:600 16px var(--sans)}#tot .bt em{font:600 17px var(--num);font-style:normal;text-align:right}
+#tot canvas{width:100%;height:36px}
+/* B: heatmap */
+#heat table{width:100%;border-collapse:separate;border-spacing:6px}
+#heat th{font:500 14px var(--mono);color:var(--dim);font-weight:500;text-align:center}
+#heat th.w{text-align:left;font:600 15px var(--sans)}
+#heat td{height:58px;text-align:center;font:600 17px var(--sans);border:1px solid #2e2520;background:rgba(14,10,9,.84);position:relative;transition:background .6s}
+#heat td small{display:block;font:500 11px var(--mono);color:var(--dim);margin-top:2px}
+#heat td.buy{background:rgba(143,227,180,.16);color:var(--g);border-color:#24503a}
+#heat td.sell{background:rgba(255,196,122,.14);color:var(--y);border-color:#5a4220}
+#heat td.hold{background:rgba(143,227,180,.06);color:#bfe9d1}
+#heat td.block{background:rgba(255,95,109,.12);color:var(--r);border-color:#5a2630}
+#heat td.none{color:var(--faint)}
+#heat td.fresh::after{content:"";position:absolute;inset:-1px;border:1px solid var(--acc);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{opacity:.9}100%{opacity:0;transform:scale(1.08)}}
+/* C: countdown + AI */
+#next{display:grid;grid-template-columns:200px 1fr;gap:18px}
+#ring{width:200px;height:200px}
+#ai .r{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;gap:10px;margin:9px 0;font-size:15px}
+#ai .r span{color:var(--dim)}#ai .r em{font:600 15px var(--num);font-style:normal;text-align:right;color:var(--txt)}
+#ai .bar{height:8px;background:#1f1713;position:relative;overflow:hidden}
+#ai .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#ai .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,236,210,.6),transparent);animation:sheen 2.2s linear infinite}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* D: vortex */
+#vx canvas{display:block}
+/* E: readings */
+#rd .row2{display:grid;grid-template-columns:70px 120px 1fr 1fr 1fr 150px 160px;align-items:center;gap:14px;height:44px;padding:0 14px;margin-bottom:6px}
+#rd .row2.hd2{height:24px;margin:0;font:500 12px var(--mono);color:var(--faint);letter-spacing:.06em}
+#rd .sym{font:700 18px var(--num);color:var(--cream)}
+#rd .px{font:500 16px var(--num);color:var(--txt)}
+#rd .m{display:flex;align-items:center;gap:8px;font:600 14px var(--num)}
+#rd .m .tr{flex:1;height:6px;background:#1f1713;position:relative}
+#rd .m .tr i{position:absolute;top:0;bottom:0;transition:all 1s cubic-bezier(.2,.8,.2,1)}
+#rd .m .tr::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#4a3a2e}
+#rd svg{width:150px;height:20px;overflow:visible}
+#rd svg path{stroke-dasharray:6 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+#rd .who{font:600 15px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* F: histogram */
+#hist canvas{display:block}
+.note{position:absolute;left:40px;bottom:24px;font-size:15px;color:var(--dim)}
+.disc{position:absolute;right:40px;bottom:24px;font-size:15px;color:var(--y)}
+.wait{display:grid;place-items:center;color:var(--dim);font-size:18px;height:100%}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>即時儀表板 <small>加密貨幣</small></h1><p>每個數字都來自比賽紀錄，每 10 秒更新一次。會動的地方就是正在發生的事。</p><span class="st mode idle" id="st">待命</span></div>
+
+<div class="c pnl" id="tot" style="left:40px;top:180px;width:560px;height:330px">
+ <div class="h"><b>三個人加起來</b><small>TOTAL EQUITY</small></div>
+ <div><span class="big" id="big">—</span><span class="dl" id="dl"></span></div>
+ <div class="k" id="tot-k">開賽時 3 萬 U Demo 資金</div>
+ <div class="bots" id="bots"></div>
+</div>
+
+<div class="c pnl" id="heat" style="left:620px;top:180px;width:660px;height:330px">
+ <div class="h"><b>每個幣最近一次怎麼做</b><small>LAST ACTION · BOT × COIN</small></div>
+ <table id="hm"></table>
+</div>
+
+<div class="c pnl" id="next" style="left:1300px;top:180px;width:580px;height:330px">
+ <div><div class="h" style="margin-bottom:6px"><b>下一輪</b></div><canvas id="ring" width="400" height="400"></canvas></div>
+ <div id="ai"><div class="h"><b>AI 用量</b><small>GPT-6.3</small></div><div id="ai-rows"></div></div>
+</div>
+
+<div class="c pnl" id="vx" style="left:40px;top:530px;width:560px;height:470px">
+ <div class="h"><b>每一輪的漩渦</b><small>ONE DOT = ONE ROUND</small></div>
+ <canvas id="vxc" width="1032" height="780" style="width:516px;height:390px"></canvas>
+</div>
+
+<div class="c pnl" id="rd" style="left:620px;top:530px;width:1260px;height:300px">
+ <div class="h"><b>指標即時讀數</b><small>LATEST READINGS → WHO ACTED</small></div>
+ <div id="rows"></div>
+</div>
+
+<div class="c pnl" id="hist" style="left:620px;top:846px;width:1260px;height:154px">
+ <div class="h" style="margin-bottom:4px"><b>5 分鐘漲跌分佈</b><small id="hist-n">RET 5M · ALL READINGS</small></div>
+ <canvas id="hc" width="2432" height="180" style="width:1216px;height:90px"></canvas>
+</div>
+
+<div class="note" id="src-note">日本時間</div>
+<div class="disc">模擬交易 · 不構成投資建議</div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="pulse.js"></script>
+</body></html>

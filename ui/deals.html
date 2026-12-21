@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 逐筆交易</title>
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+/* Every round trip of one race as a card: when it bought and sold, at what price, how long it held,
+   what it made or lost, and why (the plain-language text the race wrote at the time). Paper trading only. */
+.tabs{position:absolute;left:40px;right:40px;top:176px;display:flex;flex-wrap:nowrap;gap:8px;overflow:hidden}
+.tabs a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;border:1px solid #3a2e26;color:#cdbca8;font-size:15px;white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s}
+.tabs a:hover{border-color:#6b4a30}
+.tabs a.on{border-color:var(--acc);background:var(--tint);color:var(--tint-txt)}
+.tabs a i{font:600 12px var(--num);font-style:normal;color:var(--dim)}
+.tabs a.on i{color:var(--acc)}
+.tabs a.zero{opacity:.5}
+.tabs .dot{width:9px;height:9px;border-radius:50%}
+.sum{position:absolute;left:40px;right:40px;top:226px;display:flex;align-items:baseline;gap:34px;font:500 16px var(--sans);color:var(--dim)}
+.sum b{font:700 26px var(--num);color:var(--cream);margin-right:6px}
+.sum .g b{color:var(--g)}.sum .r b{color:var(--r)}.sum .y b{color:var(--y)}
+.sum .rule{margin-left:auto;font-size:14px}
+.grid{position:absolute;left:40px;right:40px;top:276px;bottom:70px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a2e26 transparent;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-content:start;padding-right:6px}
+.deal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.deal::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:2px;background:var(--c,#6b4a30)}
+.deal .top{display:flex;align-items:center;gap:10px;font-size:16px;color:#e3d3c0}
+.deal .top .dot{width:10px;height:10px;border-radius:50%}
+.deal .top .sym{font:700 18px var(--num);color:var(--cream)}
+.deal .top .side{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid #3a2e26;color:var(--dim)}
+.deal .badge{margin-left:auto;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid #3a2e26;color:var(--dim);white-space:nowrap}
+.deal .badge.g{color:var(--g);border-color:#24503a}.deal .badge.r{color:var(--r);border-color:#5a2630}.deal .badge.y{color:var(--y);border-color:#5a4220}.deal .badge.b{color:#7fd6e8;border-color:#2a4a52}
+.deal .amt{font:800 40px/1 var(--num);letter-spacing:-.5px}
+.deal .amt small{font:500 15px var(--num);color:var(--dim);margin-left:10px;letter-spacing:0}
+.deal .amt.g{color:var(--g)}.deal .amt.r{color:var(--r)}.deal .amt.d{color:#cdbca8}
+.deal .rows{display:grid;grid-template-columns:56px 1fr auto;row-gap:6px;column-gap:10px;font-size:15px;color:#cdbca8}
+.deal .rows .k{color:var(--dim)}
+.deal .rows .v{font:500 15px var(--num);text-align:right;color:#e3d3c0}
+.deal .why{font-size:14.5px;line-height:1.55;color:#cdbca8;border-top:1px dashed #3a2e26;padding-top:10px}
+.deal .why .k{display:inline-block;min-width:66px;color:var(--acc);font-weight:600}
+.deal .why p{margin:0 0 6px}
+.deal .why .ai{color:var(--dim);font-size:13px}
+.deal .note{font-size:13px;line-height:1.5;color:var(--y);background:#1f160c;border:1px solid #3d2c17;border-radius:8px;padding:6px 10px}
+.deal .refs{display:flex;gap:14px;font-size:13px}
+.miss{grid-column:1/-1;background:transparent;border:1px dashed #3a2e26;border-radius:14px;padding:14px 18px}
+.miss h4{margin:0 0 8px;font:600 15px var(--sans);color:var(--dim)}
+.miss .ln{display:grid;grid-template-columns:120px 150px 1fr;gap:12px;padding:6px 0;font-size:14.5px;color:#b8a898;border-top:1px solid #241c16}
+.miss .ln:first-of-type{border-top:0}
+.miss .ln .t{font:500 14px var(--num);color:var(--dim)}
+.empty{grid-column:1/-1;display:grid;place-items:center;height:420px;text-align:center;color:var(--dim);font-size:26px;line-height:1.6;border:1px dashed #3a2e26;border-radius:16px}
+.empty small{font-size:16px}
+.deal .more{display:contents}
+.deal .tg{display:none}
+/* phone (html.m): one column, everything flows */
+html.m .tabs,html.m .sum,html.m .grid{position:static!important}
+html.m .tabs{flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;margin:4px -16px 16px;padding:0 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.m .tabs::-webkit-scrollbar{display:none}
+html.m .tabs a{flex:none}
+html.m .tabs a{min-height:40px;padding:0 11px;font-size:14px;box-sizing:border-box}
+html.m .sum{flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-size:13px}
+html.m .sum b{font-size:20px}html.m .sum .rule{margin-left:0;flex-basis:100%}
+html.m .grid{display:flex;flex-direction:column;gap:14px;overflow:visible;padding:0}
+html.m .deal{padding:14px 16px 12px;gap:8px}
+html.m .deal .amt{font-size:30px}
+html.m .deal .amt small{display:block;margin:6px 0 0;font-size:13px}
+html.m .deal .more{display:none}
+html.m .deal.open .more{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+html.m .deal .tg{display:block;align-self:flex-start;min-height:36px;padding:0 14px;border:1px solid #3a2e26;border-radius:8px;background:none;color:#cdbca8;font:500 13px var(--sans);cursor:pointer}
+html.m .deal.open .tg{color:var(--acc);border-color:#6b4a30}
+html.m .deal .rows{font-size:14px}html.m .deal .rows .v{font-size:14px}
+html.m .miss .ln{grid-template-columns:1fr;gap:2px}
+html.m .empty{height:auto;min-height:220px;padding:24px 16px;font-size:18px;box-sizing:border-box}
+html.m .foot{position:static!important;flex-direction:column;gap:6px;margin-top:22px;font-size:13px;line-height:1.6}
+html.m .hd h1{white-space:normal!important}
+html.m .hd p{white-space:normal!important;overflow:visible!important}
+html.m #modal{inset:0;display:block;padding:0 10px}html.m #modal[hidden]{display:none}
+html.m .modal-box{width:auto;max-height:520px;margin-top:80px}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage" data-align-top="64">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><a href="/#race">比賽</a><a href="/live.html">實況</a><a href="/trade.html">交易拆解</a><a class="on" href="/deals.html">逐筆交易</a><a href="/card.html">策略卡</a><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>逐筆交易 <small>每一筆賺賠多少</small> <span id="racepick"></span></h1><p id="lede">一筆交易一張卡：幾點買、幾點賣、買價賣價、拿了多久、賺賠多少，還有為什麼買、為什麼賣。</p><p class="racenote" id="racenote"></p></div>
+<div class="tabs" id="tabs"></div>
+<div class="sum" id="sum"></div>
+<div class="grid" id="grid"></div>
+<div class="foot"><span>日本時間 · 盈虧已扣兩次手續費 · 每個數字都能按 ✓ 對回原始紀錄</span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="deals.js"></script>
+</body></html>

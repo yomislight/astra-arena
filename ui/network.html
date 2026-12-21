@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 因子網路</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="home.css">
+</head><body>
+<div id="stage">
+<div id="bar">
+ <span><span class="live" id="dot"></span><b>ASTRA</b> ARENA</span><span class="sep">|</span>
+ <span class="paper">PAPER 模擬</span><span class="sep">|</span>
+ <span class="mk" id="mk"></span><span class="sep">|</span>
+ <span>MODE <b id="mode">—</b></span><span class="sep">|</span>
+ <span id="clockwrap">回放 <b id="clock">—</b></span><span class="sep">|</span>
+ <span>FACTORS <b id="nf">—</b></span><span class="sep">|</span>
+ <span>BOTS <b id="nb">—</b></span><span class="sep">|</span>
+ <span><span id="et-l">美東</span> <b id="et">—</b></span>
+ <span class="nav"><a href="/">比賽</a><a href="/live.html">實況</a><a href="/trade.html">交易拆解</a><a href="/card.html">策略卡</a><a class="on" href="/network.html?m=crypto">因子網路</a><a href="/trade.html?src=legacy">舊版回放</a><a id="open-factors" href="#factors">因子說明</a></span>
+</div>
+<canvas id="g" width="3240" height="2008"></canvas>
+<div id="title"><div class="k">FACTOR → BOT → RISK → LEDGER</div><h1>一個策略 <span class="eq">=</span> 一組因子 <span class="eq">=</span> 一個 <span class="bot">bot</span></h1><p id="sub">看懂 AI 怎麼做決定：每一筆都分四步，看資料 → 查禁止條件 → 做決定 → 記帳。</p></div>
+<div id="story">
+ <div id="steps"><span data-b="0">① 看資料</span><i>→</i><span data-b="1">② 查禁止條件</span><i>→</i><span data-b="2">③ 做決定</span><i>→</i><span data-b="3">④ 記帳</span><em id="story-meta"></em></div>
+ <div id="cap"></div>
+ <div id="capsub"></div>
+ <div id="capnote"></div>
+</div>
+<div class="cols"><span style="left:95px">DATA 數據源</span><span style="left:420px">FACTORS 因子</span><span style="left:860px">GPT-6.3</span><span style="left:1185px">BOTS 策略</span><span style="left:1500px">RISK · LEDGER</span></div>
+<div id="side">
+ <h4>LEADERBOARD · 排行</h4>
+ <div id="lb"></div>
+ <h4 style="margin-top:22px" id="sel-h">SELECTED</h4>
+ <div id="fws"></div>
+ <div id="why"></div>
+ <h4 style="margin-top:20px">待上線</h4>
+ <div class="why" style="color:var(--muted)" id="pend"></div>
+</div>
+<div id="foot"><span id="foot-k">REPLAY</span><div id="tick"></div><span class="disc">模擬交易 · 不構成投資建議</span></div>
+<div class="wm" id="wm"></div>
+<div id="notice" hidden></div>
+</div>
+<script src="shared.js"></script>
+<script src="home.js"></script>
+</body></html>

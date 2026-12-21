@@ -1,0 +1,61 @@
+/* Four screens from the episode script: entry, live race, one trade in 3 steps, strategy card.
+   Big type, few words, readable on a phone-sized YouTube frame. */
+:root{
+  --pixel:"PingFang TC","PingFang SC",-apple-system,BlinkMacSystemFont,sans-serif;
+  --sans:"PingFang TC","PingFang SC",sans-serif;
+  --num:"SF Mono",Menlo,"PingFang TC",monospace;
+  --mono:"SF Mono",Menlo,"PingFang TC",monospace;
+  --bg:#030203;--card:rgba(14,10,9,.78);--line:rgba(255,220,180,.24);--line2:rgba(255,220,180,.12);--txt:#f1e6d6;--dim:#8a7c6f;--faint:#4a3f36;
+  --g:#8fe3b4;--r:#ff5f6d;--y:#ffc47a;--acc:#ffa95c;--lab:#d9b48a;
+  --cream:#ffecd2;--ember:#7a260a;--tint:rgba(255,169,92,.10);--tint-txt:#ffe3bf;--corner:#7a6150;--panel:rgba(20,14,12,.8);--ink:#1a0d05;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:radial-gradient(1px 1px at 13% 22%,#ffecd280 50%,transparent 51%),radial-gradient(1px 1px at 71% 9%,#ffecd266 50%,transparent 51%),radial-gradient(1.5px 1.5px at 38% 63%,#ffd9b055 50%,transparent 51%),radial-gradient(1px 1px at 88% 47%,#ffecd260 50%,transparent 51%),radial-gradient(1px 1px at 57% 34%,#ffecd244 50%,transparent 51%),radial-gradient(1px 1px at 6% 61%,#ffd9b050 50%,transparent 51%),radial-gradient(1px 1px at 93% 28%,#ffecd255 50%,transparent 51%),radial-gradient(1px 1px at 27% 8%,#ffecd240 50%,transparent 51%),radial-gradient(1px 1px at 47% 15%,#ffecd238 50%,transparent 51%),radial-gradient(1px 1px at 79% 71%,#ffecd230 50%,transparent 51%),#030203;color:var(--txt);font:400 20px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.d{color:var(--dim)}.p{color:var(--acc)}
+/* top bar */
+nav{height:64px;display:flex;align-items:center;gap:34px;padding:0 40px;border-bottom:1px solid var(--line2);font-size:17px}
+nav .logo{font:600 22px var(--pixel);letter-spacing:.08em;margin-right:12px}nav .logo b{color:var(--acc)}
+nav a{color:var(--dim)}nav a:hover{color:var(--cream)}nav a.on{color:var(--acc)}
+nav .paper{margin-left:auto;color:var(--y);border:1px solid #5a3d22;padding:4px 12px;border-radius:8px;font-size:15px}
+.foot{position:absolute;left:40px;right:40px;bottom:18px;display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.foot .disc{color:var(--y)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:#e3d3c0;font-size:18px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 22px var(--sans);padding:14px 30px;border-radius:999px;background:var(--acc);color:var(--ink);border:0;cursor:pointer}
+.btn:hover{background:#ffbb7d}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:#ead9c4;font-weight:500;font-size:20px;padding:12px 24px}
+.ref{color:var(--g);font-size:15px;cursor:pointer}.ref:hover{text-decoration:underline}
+.mode{display:inline-flex;align-items:center;gap:8px;font:500 16px var(--pixel);letter-spacing:.08em;padding:6px 12px;border-radius:8px;border:1px solid var(--line2)}
+.mode.live{background:#11291e;color:var(--g)}.mode.replay{background:var(--tint);color:var(--tint-txt)}.mode.idle{background:#1c1512;color:var(--dim)}
+.mode.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* modal (✓出處) */
+#modal{position:absolute;inset:64px 0 0;background:#030203d9;display:grid;place-items:center;z-index:9}
+#modal[hidden]{display:none}
+.modal-box{width:980px;max-height:86%;display:flex;flex-direction:column;background:var(--card);border:1px solid #3a2e26;border-radius:14px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--dim);font-size:14px;letter-spacing:.08em}
+#modal-close{width:34px;height:34px;padding:0;background:#1c1512;border:1px solid #3a2e26;border-radius:8px;color:var(--cream);cursor:pointer}
+#modal-file{padding:10px 18px 0;color:var(--g);font-size:13px;overflow-wrap:anywhere}#modal-file:empty{display:none}
+#modal-body{padding:12px 18px 18px;overflow:auto}
+#modal-body pre{margin:0;color:#d6c8b6;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.7 var(--mono)}
+.chip.p{background:var(--tint);color:var(--tint-txt)}
+.embed nav{display:none}
+/* ---- shared page kit: the look of the "怎麼決定" screen, used by every screen ----
+   .hd   title row: big title · market tag, one plain sentence, a status pill on the right
+   .ch   numbered heading: amber number badge, title, one-line subtitle
+   .pnl  card: translucent warm black, thin gold border, 14px corners (pixel titles, steel-blue labels)
+   .tip  hover explanation */
+.hd{position:absolute;left:40px;top:72px;right:40px;display:flex;align-items:flex-end;gap:26px;z-index:2}
+.hd h1{margin:0;font:700 52px/1.15 var(--pixel);letter-spacing:.01em;white-space:nowrap;color:#f3e8d8}
+.hd h1 small{font-size:33px;color:var(--lab);margin-left:6px}
+.hd p{margin:0 0 8px;font:400 20px/1.5 var(--sans);color:var(--dim);min-width:0}
+.hd .st{margin-left:auto;margin-bottom:8px;flex:none}
+.ch{display:flex;align-items:center;gap:14px}
+.ch .n{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:600 22px var(--pixel);background:transparent;color:var(--lab);border:1px solid var(--line);flex:none}
+.ch b{font:600 26px var(--pixel);color:var(--lab);letter-spacing:.03em}
+.ch small{display:block;font:400 15px var(--sans);color:var(--dim);margin-top:3px}
+.ch .r{margin-left:auto}
+.pnl{border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tip{position:absolute;z-index:5;max-width:420px;padding:12px 16px;border-radius:12px;background:#1a120e;border:1px solid var(--line);color:var(--txt);box-shadow:0 12px 40px #000c;font-size:17px;line-height:1.5;pointer-events:none}

@@ -1,0 +1,227 @@
+{
+ "id": "crypto_momentum",
+ "name": "动能派",
+ "name_hant": "動能派",
+ "name_en": "MOMENTUM",
+ "market": "crypto",
+ "color": "#3ddc97",
+ "model": "gpt-6.3-astra",
+ "effort": "medium",
+ "style": "跟着当天强势币和 BTC 方向走",
+ "watchlist": [
+  "SOL",
+  "DOGE",
+  "AVAX"
+ ],
+ "start_equity": 10000,
+ "factors": {
+  "f_mom": 0.3,
+  "f_vwap": 0.24,
+  "f_vol": 0.24,
+  "f_btc": 0.22
+ },
+ "vetoes": [
+  "f_spr",
+  "f_cal",
+  "f_fund"
+ ],
+ "card": {
+  "summary": "跟著當天強勢幣和 BTC 方向走。",
+  "tagline": "漲得猛才追，跌破就走"
+ },
+ "brain": "hybrid",
+ "rules": {
+  "buy_score": 0.35,
+  "exit_score": -0.15,
+  "min_coverage": 0.6,
+  "stop_pct": 1.2,
+  "reward_risk": 2.0,
+  "max_hold_min": 240
+ },
+ "astra_rules": {
+  "summary": "追一小時新高，跌破短均線就走",
+  "signal": {
+   "all": [
+    {
+     "ind": "px_vs_high_1h",
+     "op": ">",
+     "value": 0
+    },
+    {
+     "ind": "ret_15m",
+     "op": ">=",
+     "value": 0.15
+    },
+    {
+     "ind": "ret_5m",
+     "op": ">=",
+     "value": 0.05
+    }
+   ],
+   "any": [],
+   "rank_by": "ret_15m",
+   "rank_desc": true
+  },
+  "vetoes": [
+   {
+    "ind": "spread_bps",
+    "op": ">",
+    "value": 10,
+    "if_missing": "block",
+    "plain": "買賣價差超過 0.10% 或報價不全"
+   },
+   {
+    "ind": "ret_5m",
+    "op": ">",
+    "value": 1.2,
+    "if_missing": "block",
+    "plain": "五分鐘急漲超過 1.2%，不追這一波"
+   },
+   {
+    "ind": "btc_ret_60m",
+    "op": "<=",
+    "value": -1.2,
+    "if_missing": "ignore",
+    "plain": "比特幣一小時跌了至少 1.2%，暫停追價"
+   }
+  ],
+  "exit": {
+   "stop": {
+    "type": "pct",
+    "value": 0.9
+   },
+   "take_profit": {
+    "type": "pct",
+    "value": 2.1
+   },
+   "trail": {
+    "activate_pct": 1.2,
+    "giveback_pct": 0.55
+   },
+   "max_hold_min": 150,
+   "exit_when_any": [
+    {
+     "ind": "price",
+     "op": "<",
+     "ref": "ema_9"
+    }
+   ]
+  },
+  "cooldown_min_after_exit": 30,
+  "max_entries_per_24h": 5,
+  "ai": {
+   "checkin_min": 180,
+   "may_buy_without_signal": false,
+   "may_close_early": false,
+   "size_pct_of_max": [
+    50,
+    100
+   ],
+   "direct_on_signal": true
+  },
+  "trader_brief": "你只用虛擬資金買入現貨。只看本次排名第一的突破訊號。無訊號、任何禁止條件成立、有持倉、冷卻中、次數用完或風控不允許，一律不買。其餘情況原則上買入。若有量能資料且近半小時量比低於 0.6，可因成交清淡放棄。量比至少 1.3 且五分鐘漲幅不超過 0.6% 時可用風控上限的 100%，其餘用 50%。量比或比特幣一小時漲跌缺失時只用 50%，不把缺值當零。不得另加新聞、連續確認或盈虧比門檻。賣出全由程式處理。依指定格式回覆，理由用一句白話，引用本輪漲幅、突破幅度或具體擋下原因，不編造行情。",
+  "short": {
+   "signal": {
+    "all": [
+     {
+      "ind": "ret_15m",
+      "op": "<=",
+      "value": -0.15
+     },
+     {
+      "ind": "ret_5m",
+      "op": "<=",
+      "value": -0.05
+     },
+     {
+      "ind": "price",
+      "op": "<",
+      "ref": "ema_9"
+     }
+    ],
+    "any": [],
+    "rank_by": "ret_15m",
+    "rank_desc": false
+   },
+   "vetoes": [
+    {
+     "ind": "spread_bps",
+     "op": ">",
+     "value": 10,
+     "if_missing": "block",
+     "plain": "買賣價差超過 0.10% 或報價不全"
+    },
+    {
+     "ind": "ret_5m",
+     "op": "<",
+     "value": -1.2,
+     "if_missing": "block",
+     "plain": "五分鐘急跌超過 1.2%，不追空這一波"
+    },
+    {
+     "ind": "btc_ret_60m",
+     "op": ">=",
+     "value": 1.2,
+     "if_missing": "ignore",
+     "plain": "比特幣一小時漲了至少 1.2%，暫停追空"
+    }
+   ],
+   "exit": {
+    "stop": {
+     "type": "pct",
+     "value": 0.9
+    },
+    "take_profit": {
+     "type": "pct",
+     "value": 2.1
+    },
+    "trail": {
+     "activate_pct": 1.2,
+     "giveback_pct": 0.55
+    },
+    "max_hold_min": 150,
+    "exit_when_any": [
+     {
+      "ind": "price",
+      "op": ">",
+      "ref": "ema_9"
+     }
+    ]
+   }
+  }
+ },
+ "astra_rules_source": {
+  "file": "data/design/crypto_strategy/rules.json",
+  "designed_by": "gpt-6.3-astra",
+  "installed_at": "2026-12-14T11:31:25.320490+00:00"
+ },
+ "demo_tuning": {
+  "at": "2026-12-16T02:06:57.026920+00:00",
+  "from": {
+   "astra_rules.signal.all.1.value": 0.35,
+   "astra_rules.signal.all.2.value": 0.12,
+   "astra_rules.ai.direct_on_signal": false,
+   "astra_rules.short": null,
+   "watchlist": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP"
+   ]
+  },
+  "to": {
+   "astra_rules.signal.all.1.value": 0.15,
+   "astra_rules.signal.all.2.value": 0.05,
+   "astra_rules.ai.direct_on_signal": true,
+   "astra_rules.short": "跟做多對稱",
+   "watchlist": [
+    "SOL",
+    "DOGE",
+    "AVAX"
+   ]
+  },
+  "why": "示範設定（錄影示範用）：進場門檻調低（15 分鐘漲幅 0.35% → 0.15%，5 分鐘漲幅 0.12% → 0.05%）；加上做空：15 分鐘跌 0.15%、5 分鐘跌 0.05%、價格在 9 根均線下就做空（做空規則由 Claude 照它的做多規則對稱寫的，不是 Astra 設計）；每個交易員分到不同的 3 個幣（這位看 SOL、DOGE、AVAX），免得大家都買同一個、線疊在一起；信號亮了就照規則直接成交，GPT-6.3 不參與、不能否決。風控、手續費、停損照舊；成交都是真實行情下的紙面成交，不是安排好的。",
+  "at_watchlist": "2026-12-16T02:29:03.471713+00:00"
+ }
+}

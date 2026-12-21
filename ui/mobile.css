@@ -1,0 +1,13 @@
+/* Phone layout (2026-12-15, design note). Below 820px wide shared.js puts class "m" on <html> and stops
+   scaling the 1920×1080 stage: the screen flows down the page instead, and inside the one-page site the frame
+   grows to the screen's height. Everything here and in each screen's own "html.m" rules applies only then:
+   the desktop layout is untouched. */
+html.m,html.m body{height:auto!important;min-height:0;overflow-x:hidden!important;overflow-y:visible!important}
+html.m body{background:#030203}
+html.m #stage{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;
+  min-height:0!important;transform:none!important;overflow:visible!important;padding:18px 16px 28px;box-sizing:border-box}
+html.m .hd{position:static!important;margin:0 0 14px}
+html.m .hd h1{font-size:30px!important;line-height:1.2}
+html.m .hd h1 small{font-size:12px!important;top:-3px!important;margin-left:8px!important;padding:3px 9px!important}
+html.m .hd p{font-size:14px!important;line-height:1.6;max-width:none}
+html.m img,html.m svg,html.m canvas{max-width:100%}

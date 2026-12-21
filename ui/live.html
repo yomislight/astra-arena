@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 比賽實況</title>
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+/* Live race in the shared kit (v2.css .hd/.ch/.pnl): ① money over time ② ranking ③ what happened. */
+.hd .clock{text-align:right;font:700 40px var(--num);margin-bottom:2px;flex:none}.hd .clock small{display:block;font:500 16px var(--sans);color:var(--dim)}
+.col{position:absolute;top:196px;height:530px}
+.col>.panel{position:absolute;left:0;right:0;top:62px;bottom:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px;position:relative;min-width:0;overflow:hidden}
+#chart{display:block}
+.lb{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;padding:14px 18px;border-radius:12px;background:var(--panel);border:1px solid transparent}
+.row .rk{font:700 30px var(--num);color:var(--dim)}
+.row .nm{display:flex;align-items:center;gap:12px;font:800 30px var(--sans)}
+.row .nm{min-width:0}.row .nm small{display:block;font:500 16px var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.row .v{text-align:right;font:700 30px var(--num)}.row .v small{display:block;font:700 19px var(--num)}
+.row .v .wait{font:700 24px var(--sans);color:var(--dim)}
+.tl{position:absolute;left:40px;right:40px;top:744px;height:290px;border-radius:20px;background:rgba(14,10,9,.84)}
+.tl>.ch{margin-bottom:4px}
+.lanes{position:relative;margin-top:10px}
+.lane{position:relative;height:42px;border-bottom:1px dashed #2a211c}
+.lane .who{position:absolute;left:0;top:10px;width:120px;font:700 18px var(--sans)}
+.lane .track{position:absolute;left:130px;right:10px;top:0;bottom:0}
+.mk{position:absolute;top:9px;width:28px;height:28px;margin-left:-14px;border-radius:8px;display:grid;place-items:center;font:800 16px var(--sans);color:#06110c;cursor:pointer;transition:transform .15s}
+.mk:hover{transform:scale(1.25);z-index:5}
+.mk.buy,.mk.sell,.mk.short{z-index:3;width:34px;height:34px;margin-left:-17px;top:6px;box-shadow:0 0 0 3px var(--card)}
+.mk.buy{background:var(--g)}.mk.sell{background:var(--y)}.mk.short{background:#c58cff;color:#1a0f24}.mk.block{background:#3a181c;color:var(--r);border:1px solid var(--r)}.mk.miss{background:#2a221d;color:var(--dim)}
+.mk.ai{background:var(--tint);color:var(--acc);border:1px solid var(--acc);font-size:13px}
+.mk.nod{background:#2a1416;color:var(--r);border:1px dashed var(--r)}
+.axis{position:relative;margin-left:130px;margin-right:10px;height:26px;font-size:15px;color:var(--dim)}
+.axis span{position:absolute;transform:translateX(-50%);top:4px;white-space:nowrap}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);opacity:.6}
+.latest{margin-top:8px;font-size:20px;color:#ead9c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{position:absolute;right:24px;top:24px;display:flex;gap:16px;font-size:15px;color:var(--dim)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.empty[hidden]{display:none}.empty{position:absolute;inset:18px 22px;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:24px;border:1px dashed #3a2e26;border-radius:16px}
+.sofar{position:absolute;left:20px;right:20px;bottom:18px;padding-top:14px;border-top:1px dashed var(--line2)}
+.sofar h4{margin:0 0 10px;font:500 18px var(--pixel);color:var(--lab)}
+.sofar .sf{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sofar .sf span{display:flex;flex-direction:column;font-size:13px;color:var(--dim)}
+.sofar .sf b{font:600 26px var(--num);color:var(--txt)}.sofar .sf .g b{color:var(--g)}.sofar .sf .y b{color:var(--y)}.sofar .sf .r b{color:var(--r)}.sofar .sf .d b{color:var(--dim)}.sofar .sf .s b{color:#c58cff}
+.sofar p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--dim)}
+/* many traders (more than 4): compact rows; ranking and lanes scroll inside their panels */
+.many .lb{position:absolute;left:18px;right:12px;top:14px;bottom:128px;overflow-y:auto;gap:4px;padding-right:6px;scrollbar-width:thin;scrollbar-color:#4a3a2e transparent}
+.many .row{grid-template-columns:30px 1fr auto;gap:10px;padding:6px 12px;border-radius:8px}
+.many .row .rk{font-size:18px}
+.many .row .nm{font-size:18px;gap:8px}.many .row .nm .dot{width:10px!important;height:10px!important}
+.many .row .nm small{display:none}
+.many .row .v{font-size:18px;display:flex;align-items:baseline;gap:10px}.many .row .v small{font-size:13px;min-width:62px}
+.many .row .v .wait{font-size:15px}
+.many .sofar{bottom:14px;padding-top:10px}.many .sofar h4{margin-bottom:6px}.many .sofar p{display:none}
+.many .lanes{max-height:156px;padding-top:6px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a3a2e transparent}
+.many .lane{height:26px}.many .lane .who{top:4px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:124px}
+.many .mk{top:3px;width:20px;height:20px;margin-left:-10px;border-radius:6px;font-size:11px}
+.many .mk.buy,.many .mk.sell,.many .mk.short{width:22px;height:22px;margin-left:-11px;top:2px;box-shadow:0 0 0 2px var(--card)}
+.many .mk i{top:-6px;right:-8px;font-size:9px;line-height:12px;min-width:12px}
+.tagw{margin-left:8px;padding:1px 6px;border:1px solid rgba(255,196,122,.45);border-radius:4px;font:500 12px var(--sans);color:var(--y);vertical-align:2px}
+/* 2026-12-15: the "what happened" lanes moved to 一筆交易 (pick a trader there); this screen is the chart and the ranking, taller */
+.col{height:800px}
+.tl{display:none}
+.many .lb{bottom:150px}
+/* lineup: add or rest traders, at most 10 run at once (the baseline always runs and is not counted) */
+.lu-btn{font:600 15px var(--sans);padding:8px 14px;border-radius:9px;border:1px solid rgba(255,196,122,.45);background:rgba(255,196,122,.08);color:var(--y);cursor:pointer;white-space:nowrap}
+.lu-btn:hover{background:rgba(255,196,122,.16)}.lu-btn b{font:700 15px var(--num);margin-left:6px}
+.editing .lu-btn{background:#2a160a;border-color:var(--y)}
+.editing .sofar{display:none}
+.lu-bar{position:absolute;left:18px;right:18px;bottom:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.lu-msg{font:500 14px/1.5 var(--sans);color:var(--dim);min-height:42px}.lu-msg b{color:var(--y)}.lu-msg.err{color:var(--r)}.lu-msg.ok{color:var(--g)}
+.lu-act{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.lu-act button{font:600 16px var(--sans);padding:9px 18px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--txt)}
+.lu-act .clr{margin-right:auto;border-color:#ff5f6d;color:#ff8b95}
+.lu-act .go{background:var(--y);border-color:var(--y);color:#1a0e05}.lu-act .go:disabled{opacity:.4;cursor:default}
+.row .sw{display:none;justify-self:end;font:600 13px var(--sans);padding:4px 10px;border-radius:20px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+.editing .row{cursor:pointer}.editing .row .sw{display:inline-block}.editing .row .v{display:none}
+.row .sw.on{border-color:rgba(143,227,180,.55);color:var(--g);background:rgba(143,227,180,.08)}
+.row .sw.fix{border-style:dashed}
+/* 2026-12-17 (the user, with a marked-up screenshot): everything in the ranking column — start / end the race top right,
+   調整陣容 → − / ＋ on each row → 重新開始 (from zero, with how long and how much capital), web traders in their own block */
+.rkact{display:flex;gap:8px;align-items:center}
+.ab.who{background:transparent;color:var(--y)}
+/* + / − beside 休息 or the money, on every row (admin; your own trader for you) */
+.pm{position:relative;flex:none;width:28px;height:28px;margin-left:10px;padding:0;border-radius:50%;cursor:pointer;vertical-align:middle;background:none;font-size:0}
+.pm::before,.pm.off::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:currentColor}
+.pm.off::after{transform:rotate(90deg)}
+.pm.on{border:1px solid #ff5f6d88;color:#ff8b95}.pm.off{border:1px solid rgba(143,227,180,.6);color:var(--g);background:rgba(143,227,180,.08)}
+.pm:hover{filter:brightness(1.3)}.pm.full{opacity:.35}.pm.busy{opacity:.4;pointer-events:none}
+.row.hp{grid-template-columns:44px 1fr auto 28px}.many .row.hp{grid-template-columns:30px 1fr auto 28px}.pm{margin-left:0}.tagr.nx{border-color:rgba(143,227,180,.55);color:var(--g)}
+#adm{display:inline-flex;gap:8px}
+.lbsep{margin:10px 0 2px;padding:8px 4px 2px;border-top:1px dashed #6b4a30;font:600 13px var(--sans);color:var(--y)}
+.lbsep small{margin-left:8px;font-weight:500;color:var(--dim)}
+.row.q{opacity:.75;cursor:default}.row.q .v{font:500 13px var(--sans);color:var(--dim)}
+.editing .row .sw{display:inline-block!important;position:relative;width:34px;height:34px;padding:0;box-sizing:border-box;border-radius:50%;font-size:0}
+.editing .row .sw.on::before,.editing .row .sw.off::before,.editing .row .sw.off::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2.5px;margin:-1.25px 0 0 -7px;border-radius:2px;background:currentColor}
+.editing .row .sw.off::after{transform:rotate(90deg)}
+.editing .row .sw.fix{width:auto!important;height:auto!important;padding:6px 10px;font:600 12px/1 var(--sans);border-radius:16px}.tagw,.tagr{white-space:nowrap;display:inline-block}
+.editing .row .sw.on{border-color:#ff5f6d;color:#ff8b95;background:rgba(255,95,109,.08)}
+.editing .row .sw.off{border-color:rgba(143,227,180,.6);color:var(--g);background:rgba(143,227,180,.08)}
+.editing .lb,.editing.many .lb{bottom:250px}
+.lu-opt{display:grid;gap:8px;margin-bottom:6px}.lu-opt[hidden]{display:none}
+.lu-opt .lo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lu-opt .lo>span{width:56px;font:600 13px var(--sans);color:var(--lab)}
+.lu-opt button{height:30px;padding:0 11px;border:1px solid #6b4a30;border-radius:999px;background:#120c08;color:var(--txt);font:600 13px var(--sans);cursor:pointer}
+.lu-opt button.on{background:var(--y);border-color:var(--y);color:#1a0e05}
+.lu-opt input{width:96px;height:30px;padding:0 8px;border:1px solid #6b4a30;border-radius:8px;background:#0a0706;color:var(--txt);font:600 13px var(--num)}
+.ab{font:700 15px var(--sans);padding:7px 16px;border-radius:9px;cursor:pointer;white-space:nowrap;border:1px solid var(--y);background:var(--y);color:#1a0e05}
+.ab.stop{background:transparent;border-color:#ff5f6d;color:#ff8b95}.ab:disabled{opacity:.45;cursor:default}
+.rb{margin-left:8px;padding:2px 9px;border:1px solid #ff5f6d88;border-radius:6px;font:600 13px var(--sans);color:#ff8b95;cursor:pointer;white-space:nowrap;vertical-align:3px;background:none}
+.rb.back{border-color:rgba(143,227,180,.55);color:var(--g)}.rb:hover{background:#ffffff10}.rb.busy{opacity:.45;pointer-events:none}
+.editing .rb{display:none}
+.row.rest{opacity:.5}.row.rest .nm{text-decoration:none}
+.tagr{margin-left:8px;padding:1px 6px;border:1px solid var(--line2);border-radius:4px;font:500 12px var(--sans);color:var(--dim);vertical-align:2px}
+.row.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.mk i{position:absolute;top:-9px;right:-10px;min-width:16px;padding:0 4px;border-radius:9px;background:#ffecd2;color:#030203;font:700 11px/16px var(--num);font-style:normal;text-align:center}
+/* Phone (html.m, below 820px; see mobile.css): one column, title → chart → ranking, everything in normal flow
+   so #stage gets its height from the content. The chart is drawn at the panel's width in live.js. Desktop untouched. */
+html.m nav{height:auto;flex-wrap:wrap;gap:6px 16px;padding:0 0 12px;margin:0 0 14px;font-size:14px}
+html.m nav .logo{width:100%;font-size:18px;margin:0}
+html.m nav .paper{margin-left:0;font-size:12px;padding:2px 8px}
+html.m .hd{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:8px;margin-bottom:26px}
+html.m .hd h1{grid-column:1/-1;grid-row:1;white-space:normal}
+html.m .hd p{grid-column:1/-1;grid-row:2;white-space:normal;overflow:visible}
+html.m .hd>.st{grid-column:1/-1;grid-row:4;align-self:center;justify-self:stretch;margin:2px 0 0}
+html.m .hd>.clock{grid-column:2;grid-row:3;align-self:center;margin:2px 0 0;font-size:22px;line-height:1.15}
+html.m .hd .clock small{font-size:12px;margin-top:2px}
+html.m .hd::before{left:-10px;top:4px;height:30px}
+html.m .hd::after{bottom:-12px}
+html.m .mode{font-size:13px;padding:5px 10px}
+html.m .col{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;margin:0 0 24px}
+html.m .col>.panel{position:relative!important;left:auto;right:auto;top:auto;bottom:auto;margin-top:12px}
+html.m .ch{gap:10px}
+html.m .ch>div{min-width:0}
+html.m .ch .n{font-size:14px;padding-right:10px}
+html.m .ch b{font-size:18px}
+html.m .ch small{font-size:12px;line-height:1.4}
+html.m .panel{padding:12px 10px}
+html.m #chart{margin:0 auto}
+html.m .empty{inset:10px;font-size:15px;line-height:1.5;padding:0 12px}
+html.m .lu-btn{flex:none;min-height:40px;padding:8px 12px;font-size:14px}
+html.m .lu-btn b{font-size:14px}
+html.m .rkact{flex-wrap:wrap;justify-content:flex-end}html.m .pm{width:32px;height:32px}html.m .row.hp,html.m .many .row.hp{grid-template-columns:24px minmax(0,1fr) auto 32px;gap:8px}html.m .lu-opt .lo>span{width:auto}
+html.m .editing .row .sw{width:38px;height:38px;padding:0;font-size:0}html.m .editing .row .sw.on::before,html.m .editing .row .sw.off::before,html.m .editing .row .sw.off::after{width:16px;margin-left:-8px}
+html.m .ab{min-height:40px;font-size:14px;padding:7px 12px}
+html.m .rb{font-size:12px;padding:3px 8px}
+html.m .lb,html.m .many .lb{position:static!important;overflow:visible;max-height:none;padding:0;gap:6px}
+html.m .row,html.m .many .row{grid-template-columns:24px minmax(0,1fr) auto;gap:10px;min-height:50px;padding:7px 12px;box-sizing:border-box;border-radius:10px}
+html.m .row .rk,html.m .many .row .rk{font-size:15px}
+html.m .row .nm,html.m .many .row .nm{font-size:16px;font-weight:700;gap:9px}
+html.m .row .nm>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.m .row .nm .dot{width:10px!important;height:10px!important}
+html.m .row .nm small{max-width:none;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+html.m .many .row .nm small{display:none}
+html.m .row .v,html.m .many .row .v{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:15px;line-height:1.25}
+html.m .row .v small,html.m .many .row .v small{min-width:0;font-size:12px}
+html.m .row .v .wait,html.m .many .row .v .wait{font-size:13px}
+html.m .editing .row .v{display:none}
+html.m .row .sw{font-size:13px;padding:6px 12px}
+html.m .tagw,html.m .tagr{font-size:12px;margin-left:6px}
+html.m .sofar,html.m .many .sofar{position:static!important;margin-top:14px;padding:12px 2px 0}
+html.m .sofar h4{font-size:15px;margin-bottom:8px}
+html.m .sofar .sf{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+html.m .sofar .sf span:first-child{white-space:nowrap}
+html.m .sofar .sf span{font-size:12px;line-height:1.35}
+html.m .sofar .sf b{font-size:20px;line-height:1.3}
+html.m .sofar p,html.m .many .sofar p{display:block;font-size:13px;line-height:1.55}
+html.m .lu-bar{position:static!important;margin-top:14px;padding:12px 2px 0}
+html.m .lu-msg{min-height:0;font-size:14px}
+html.m .lu-act{margin-top:12px}
+html.m .lu-act button{flex:1;min-height:44px;padding:10px 16px;font-size:16px}
+html.m .foot{position:static!important;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage" data-align-top="64">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><a href="/#race">比賽</a><a class="on" href="/live.html" id="nav-live">實況</a><a href="/trade.html">交易拆解</a><a href="/card.html">策略卡</a><a href="/network.html?m=crypto">因子網路</a><a href="/live.html?src=legacy" id="nav-legacy">舊版回放</a><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1 id="h1">比分走勢</h1><p id="lede">線往上是賺，往下是虧。點排名看它的策略卡；每一筆怎麼決定的，到「一筆交易」選它來看。</p><span class="st"><span class="mode idle" id="mode">待命</span> <span id="racepick"></span></span><div class="clock" id="clock"></div><p class="racenote" id="racenote"></p></div>
+<div class="col" style="left:40px;width:1300px"><div class="ch"><span class="n">1</span><div><b>資金變化</b><small>每個 AI 賺了或虧了多少 U</small></div></div>
+ <div class="panel"><canvas id="chart"></canvas><div class="empty" id="ch-empty" hidden></div></div></div>
+<div class="col" style="left:1380px;width:500px"><div class="ch"><span class="n">2</span><div><b>排名</b><small id="lb-sub">點一行看它的策略卡</small></div><span class="r rkact"><span id="adm"></span><button class="lu-btn" id="lu-btn" hidden>調整陣容</button></span></div>
+ <div class="panel"><div class="lb" id="lb"></div><div class="sofar" id="sofar"></div>
+  <div class="lu-bar" id="lu-bar" hidden><div class="lu-opt" id="lu-opt"></div><div class="lu-msg" id="lu-msg"></div><div class="lu-act"><button class="ghost clr" id="lu-clear">全部清空</button><button class="ghost" id="lu-cancel">取消</button><button class="go" id="lu-save">重新開始</button></div></div></div></div>
+<div class="panel tl">
+ <div class="ch"><span class="n">3</span><div><b>發生了什麼</b><small>每一格是一輪決定，點一下看怎麼決定的</small></div></div>
+ <div class="legend"><span><i style="background:var(--g)"></i>買入</span><span><i style="background:var(--y)"></i>賣出</span><span><i style="background:#3a181c;border:1px solid var(--r)"></i>被擋下</span><span><i style="background:var(--tint);border:1px solid var(--acc)"></i>AI 決定</span><span><i style="background:#2a221d"></i>漏跑 / 沒決策</span></div>
+ <div class="lanes" id="lanes"></div><div class="axis" id="axis"></div>
+ <div class="latest" id="latest"></div>
+</div>
+<div class="foot"><span id="src-note"></span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="race-model.js"></script>
+<script src="live.js"></script>
+</body></html>

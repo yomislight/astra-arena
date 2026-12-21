@@ -1,0 +1,36 @@
+{
+ "paper_only": true,
+ "max_position_pct": 100,
+ "max_loss_per_trade_usdt": 250,
+ "max_daily_loss_usdt": 600,
+ "no_entry_when_market_closed": true,
+ "forbidden": [
+  "options",
+  "dated_futures",
+  "margin",
+  "leverage",
+  "low_liquidity"
+ ],
+ "paper": {
+  "fee_bps": 10,
+  "slippage_bps": 2,
+  "max_spread_bps": 15,
+  "min_notional": 10
+ },
+ "short": {
+  "allowed": true,
+  "mode": "perp_1x_isolated",
+  "leverage": 1,
+  "maintenance_margin_pct": 0.5,
+  "funding_hours_utc": [
+   0,
+   8,
+   16
+  ],
+  "markets": [
+   "crypto"
+  ],
+  "note": "紙面模擬：永續合約 1 倍逐倉做空（不加槓桿）。會做空的交易員：astra_rules 帶 short 區塊的（動能派、保守派），以及 sides 含 short 的因子交易員；費用、滑價、點差上限、單筆 250 U、單日 600 U、倉位 100% 跟做多完全一樣。"
+ },
+ "forbidden_plain": "期權、交割期貨、保證金借貸、槓桿（超過 1 倍）、低流動性標的一律不碰；做空只用永續合約 1 倍逐倉（紙面模擬）"
+}

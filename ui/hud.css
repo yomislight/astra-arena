@@ -1,0 +1,122 @@
+/* Card kit: the look of the factor network's readout card (zoom.html .ro), shared by every screen.
+   Loaded LAST on each page, so it replaces the page's own card shapes and colour blocks,
+   while a page's more specific states (.on, :hover) still win.
+   One kind of card: near-black, one thin line around it, rounded 12px. Inside: no more boxes,
+   grey label on the left, light value on the right; colour only for status (up/down/attention). */
+:root{--cd-bg:rgba(6,4,3,.9);--cd-line:#2a201a;--cd-line-hi:#4a3a2e;--cd-sep:#1f1713}
+
+/* the card */
+.box.lit{border-color:var(--acc)}
+.pnl,.panel,.ex,.tl,.list,.sc,.box,.board{
+  border-radius:12px;border:1px solid var(--cd-line);background:var(--cd-bg);box-shadow:none;
+}
+a.pnl:hover{border-color:var(--cd-line-hi)}
+.wait,.empty{border-radius:12px;border:1px dashed var(--cd-line);background:transparent}
+
+/* inside a card: rows are separated by a line, not boxed */
+.oi,.kp div,.sx,.ex .c{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--cd-sep)}
+.kp div:last-child{border-bottom:0}
+.oi{border:1px solid var(--cd-sep);border-radius:8px}
+.sx{border:1px solid var(--cd-sep);border-radius:10px}
+
+/* chips (a trader's factors): thin line, no fill; the "don't buy" ones only in red text */
+.fc{background:transparent;border:1px solid var(--cd-line);border-radius:8px}
+.fc.no{background:transparent;border-color:#3a2026;color:#e8939b}
+.pill,.pill.g,.pill.y,.na,.nr,.lock,.veto,.vc2{background:transparent}
+
+/* avatars and step numbers: an outline in the trader's colour, not a coloured block */
+.av,.pc .av,.who .av{background:transparent !important;color:var(--c,var(--acc));border:1.5px solid var(--c,var(--acc));border-radius:10px}
+.step .n,.step.g .n,.step.r .n,.step.y .n,.ch .n{background:transparent;border:1px solid var(--cd-line);border-radius:8px}
+
+/* buttons: outline, the accent only in the text */
+.btn,.btns .btn{background:transparent;color:var(--acc);border:1px solid var(--cd-line-hi);border-radius:10px}
+.btn:hover,.btns .btn:hover{background:rgba(255,169,92,.08);border-color:var(--acc)}
+.mode,.st{border-radius:8px}
+
+/* section headers: plain title, no extra rule */
+.ch b{letter-spacing:.02em}
+.ch small{font-family:var(--sans)}
+
+/* one thing = one box: a trader, a data source, a factor, a step, a ranking row.
+   The factor network's box (zoom.js): square, dark, a dim line, light corner brackets.
+   Frame and brackets are drawn as background so the brackets sit on the frame line. */
+.pc,.bt,div.src,.fx,.step,.row,.sr,.vt,.fxs .fc{
+  --hc:#7a6150;
+  border-radius:0;border:1px solid transparent;box-shadow:none;
+  background:
+    linear-gradient(var(--hc),var(--hc)) 0 0/10px 2px,linear-gradient(var(--hc),var(--hc)) 0 0/2px 10px,
+    linear-gradient(var(--hc),var(--hc)) 100% 0/10px 2px,linear-gradient(var(--hc),var(--hc)) 100% 0/2px 10px,
+    linear-gradient(var(--hc),var(--hc)) 0 100%/10px 2px,linear-gradient(var(--hc),var(--hc)) 0 100%/2px 10px,
+    linear-gradient(var(--hc),var(--hc)) 100% 100%/10px 2px,linear-gradient(var(--hc),var(--hc)) 100% 100%/2px 10px,
+    linear-gradient(#2e2520,#2e2520) 0 0/100% 1px,linear-gradient(#2e2520,#2e2520) 0 100%/100% 1px,
+    linear-gradient(#2e2520,#2e2520) 0 0/1px 100%,linear-gradient(#2e2520,#2e2520) 100% 0/1px 100%,
+    rgba(14,10,9,.84);
+  background-repeat:no-repeat;background-origin:border-box;
+}
+.bt:hover,a.pc:hover,div.src:hover,.fx:hover,.step:hover,a.row:hover,.sr:hover,.vt:hover,.fxs .fc:hover{--hc:#ffa95c}
+/* the pages' own states, on top of the box */
+.fx.lit,.bt.lit,.sr.on,.fxs .fc.on{--hc:#ffd9b0;border-color:var(--acc);background-color:rgba(255,169,92,.10)}
+.vt.on{--hc:#ff5f6d;border-color:#7a2f36;background-color:#1c0d0f}
+.fx.off,.sr.off,.fxs .fc.off{border:1px dashed #3a2e26}
+
+/* ── Hierarchy (after the Astra launch page): one big title, small card titles, the data is the focus.
+   Gold is kept for the one thing that matters on a screen (the selected item, the action), not for every label. */
+/* page title: big and white; the market becomes a small tag; the sentence beside it stays quiet */
+.hd{gap:22px}
+.hd h1{font:700 56px/1.1 var(--pixel);color:#f6ecdf;letter-spacing:.01em}
+.hd h1 small{display:inline-block;vertical-align:middle;position:relative;top:-6px;margin-left:16px;padding:5px 14px;border:1px solid var(--cd-line-hi);border-radius:999px;font:500 16px var(--sans);color:var(--dim);letter-spacing:.04em}
+.hd h1 small:empty{display:none}
+.hd p{font:400 18px/1.55 var(--sans);color:#7d7064;max-width:760px}
+/* card titles: one step down from the page title, white, with a small gold number */
+.ch{gap:12px}
+.ch .n{width:auto;height:auto;padding:0 12px 0 0;border:0;border-right:1px solid var(--cd-line-hi);border-radius:0;font:500 16px var(--num);color:var(--acc)}
+.ch b{font:600 21px var(--pixel);color:var(--txt);letter-spacing:.02em}
+.ch small{font-size:14px;color:#7d7064}
+/* numbers inside chips are information, not highlights */
+.fc b{color:var(--txt)}
+.fx .veto{background:transparent;border:1px solid #5a2630;color:#e8939b}
+/* live: the timeline marks are outlines, like the boxes */
+.mk.buy{background:#0c1a13;color:var(--g);border:1.5px solid var(--g)}
+.mk.sell{background:#1d1509;color:var(--y);border:1.5px solid var(--y)}
+.mk.block,.mk.nod,.mk.ai{background:var(--cd-bg)}
+.mk.miss{background:transparent;border:1px solid #3a2e26}
+/* trade: the verdict is the focus; the three steps read as calm text */
+.step .n{width:44px;height:44px;font-size:20px;border-radius:10px;background:transparent!important}
+.step .lab{font-size:15px}
+.step .txt{font:600 26px/1.45 var(--sans)}
+/* race: the countdown is secondary to the three traders */
+.cd{font-size:46px}
+/* strategy card: the four lines read as text, the rule chips are outlines, no glow in the corner */
+.sc::before{display:none}
+header h1{font:700 44px/1.1 var(--pixel)}
+header .tag{font-size:20px;color:var(--dim)}
+.rowx .k{font:600 18px var(--sans);color:var(--dim)}
+.rowx .k::before,.box h3::before{width:auto;height:auto;padding:0 12px 0 0;background:transparent;border:0;border-right:1px solid var(--cd-line-hi);border-radius:0;font:500 16px var(--num);color:var(--acc)}
+.rowx .v{font:500 24px/1.5 var(--sans);color:var(--txt)}
+.chips .chip{font-size:18px;padding:6px 14px}
+.chip.no{background:transparent;color:#e8939b;border-color:#5a2630}
+.box h3{font:600 21px var(--pixel)}
+.kp .l{font-size:17px}
+/* live: the clock beside the title is secondary */
+.hd .clock{font-size:30px;color:#d8cab8}
+/* build: a picked item is shown by a gold outline and tick, not a filled block */
+.on>.ck{background:transparent;color:var(--acc)}
+
+/* Page title in two levels (design note):
+   line 1 = the big title (+ a small market tag), line 2 = the plain sentence; status / clock / picker on the right. */
+.hd{top:64px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto;column-gap:20px;row-gap:8px;align-items:center}
+.hd h1{grid-column:1;grid-row:1;font-size:50px;line-height:1.1}
+.hd h1 small{top:-5px}
+.hd p{grid-column:1;grid-row:2;margin:0;max-width:1100px;font-size:18px;line-height:1.5;color:#7d7064;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd>:not(h1):not(p){grid-row:1/span 2;align-self:center;margin:0}
+
+/* The section in view on the one-page site (index.html sets class "act" on this screen):
+   the title turns yellow, a bar grows beside it and a line sweeps under it. Off again when you scroll away. */
+.hd h1{transition:color .35s}
+.hd h1 small{transition:color .35s,border-color .35s}
+.hd::before{content:"";position:absolute;left:-22px;top:6px;width:4px;height:48px;border-radius:2px;background:var(--y);transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.hd::after{content:"";position:absolute;left:0;bottom:-14px;height:2px;width:100%;background:linear-gradient(90deg,var(--y),rgba(255,196,122,.25) 45%,transparent 80%);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1) .1s}
+.act .hd h1{color:var(--y)}
+.act .hd h1 small{color:var(--y);border-color:rgba(255,196,122,.5)}
+.act .hd::before{transform:scaleY(1)}
+.act .hd::after{transform:scaleX(1)}

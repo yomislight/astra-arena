@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA ARENA · 自己配一個交易員</title>
+<script src="i18n-en.js"></script><script src="i18n.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="v2.css">
+<style>
+/* Build your own trader: five steps left to right, a live strategy card at the bottom.
+   Only builds a config file in the browser. Nothing is sent anywhere, nothing trades. */
+.col{position:absolute;top:196px;height:590px}
+.col>.ch{position:absolute;left:0;right:0;top:-2px}
+.body{position:absolute;left:0;right:0;top:62px;bottom:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+button{font-family:var(--sans)}
+/* 1 market + sources */
+.seg{display:flex;gap:6px;flex:none}
+.seg button{flex:1;height:46px;border-radius:12px;border:1px solid #4a3a2e;background:transparent;color:#d6c8b6;font:700 18px var(--sans);cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.seg button:not(.on):hover{border-color:var(--acc);color:var(--cream)}
+.srcs{flex:1;display:flex;flex-direction:column;gap:5px;min-height:0;overflow:auto}
+.srcs-tg{display:none}
+.sr{flex:1 1 0;max-height:72px;min-height:38px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:9px;padding:2px 10px 2px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--txt)}
+.sr b{display:block;font:700 16px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr span.s{display:block;font-size:12.5px;line-height:1.3;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr:hover{border-color:#5a4636}
+.sr.on{border-color:#6b4a2c;background:#160d08}
+.ck{width:22px;height:22px;border-radius:7px;border:2px solid #5a4636;display:grid;place-items:center;font:700 15px var(--num);color:var(--ink)}
+.on>.ck{background:var(--acc);border-color:var(--acc)}
+.on>.ck::after{content:"✓"}
+.na{font:700 12.5px var(--sans);color:var(--y);background:#2b1d0e;border:1px dashed #6a4a26;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.sr.off{border-style:dashed}
+/* 2 factors */
+.fxs{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:52px;align-content:start;gap:5px;min-height:0;overflow:auto}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;column-gap:6px;padding:2px 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-width:0}
+.fc:hover{border-color:#5a4636}
+.fc .nm{font:700 15.5px/1.3 var(--sans);white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:5px;min-width:0}
+.fc .nm>span:not(.na){overflow:hidden;text-overflow:ellipsis}
+.fc .na{flex:none}
+.fc .nm i{font-style:normal;color:var(--faint);font-weight:800}
+.fc .rt{font:700 14px/1.3 var(--num);color:var(--acc);white-space:nowrap;align-self:center}
+.fc .sh{grid-column:1/3;font-size:13px;line-height:1.35;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .sh.nd{color:#d9a866}
+.fc.off{border-style:dashed}
+.fc.on{border-color:var(--acc);background:var(--tint);box-shadow:0 0 0 1px #ffa95c55}
+.fc.on .nm i{color:var(--acc)}
+.fc input{grid-column:1/3;margin:2px 0 0}
+.empty{grid-column:1/-1;padding:14px;color:var(--dim);font-size:16px;border:1px dashed var(--line);border-radius:12px}
+.leg{flex:none;height:20px;line-height:20px;white-space:nowrap;font-size:13.5px;color:var(--dim);display:flex;gap:16px}
+.leg b{color:var(--acc);font-weight:700}
+.fxs::-webkit-scrollbar,.vts::-webkit-scrollbar,.srcs::-webkit-scrollbar{width:6px}
+.fxs::-webkit-scrollbar-thumb,.vts::-webkit-scrollbar-thumb,.srcs::-webkit-scrollbar-thumb{background:#4a3a2e;border-radius:3px}
+input[type=range]{width:100%;height:18px;accent-color:var(--acc);cursor:pointer;background:transparent}
+/* 3 vetoes */
+.vts{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.vt{flex:none;min-height:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 10px 4px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--txt)}
+.vt .tx{font:700 15px/1.3 var(--sans)}
+.vt .tx small{font:500 12.5px var(--sans);color:var(--dim);margin-left:5px;white-space:nowrap}
+.vt .sw{font:700 13px var(--sans);padding:3px 8px;border-radius:7px;border:1px solid #4a3a2e;color:var(--dim);white-space:nowrap}
+.vt:hover{border-color:#5a4636}
+.vt.on{border-color:#7a2f36;background:#1c0d0f}
+.vt.on .sw{background:#2a1416;border-color:#7a2f36;color:var(--r)}
+.vh{flex:none;font:700 14px var(--sans);color:var(--dim);margin:6px 2px 0}
+.vcs{display:flex;flex-wrap:wrap;gap:5px}
+.vc2{font:600 14px var(--sans);padding:4px 10px;border-radius:999px;border:1px solid #4a3a2e;background:transparent;color:#d6c8b6;cursor:pointer}
+.vc2:hover{border-color:#5a4636}
+.vc2.on{border-color:#7a2f36;background:#2a1416;color:var(--r)}
+/* 4 personality */
+.per{flex:1;padding:10px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.bk{padding:2px 0 6px;border-bottom:1px dashed #2e2520}
+.bk:last-child{border:0;padding-bottom:0}
+.bk .l{display:flex;align-items:baseline;gap:8px;font:700 16.5px/1.3 var(--sans)}
+.bk .l em{margin-left:auto;font:700 18px var(--num);color:var(--acc);font-style:normal}
+.bk p{margin:1px 0 0;font-size:13px;line-height:1.35;color:var(--dim)}
+.nmrow{display:flex;gap:10px;align-items:center;margin-top:4px}
+#nm{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid #4a3a2e;background:#0a0706;color:var(--cream);font:700 18px var(--sans);padding:0 12px;outline:none}
+#nm:focus{border-color:var(--acc)}
+.sws{display:flex;gap:5px;flex:none}
+.swc{width:23px;height:23px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px #0e0a09}
+.swc.on{border-color:var(--cream)}
+.ai{display:flex;gap:6px;margin-top:4px}
+.ai button{flex:1;height:34px;border-radius:9px;border:1px solid #4a3a2e;background:transparent;color:#d6c8b6;font:700 16px var(--sans);cursor:pointer}
+.ai button.on{background:var(--tint);border-color:var(--acc);color:var(--tint-txt)}
+.ai button:disabled{opacity:.35;cursor:not-allowed}
+.bk.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.bk.two p{grid-column:1/-1}
+.bk.two .ai button{font-size:15px}
+/* 5 risk (read-only) */
+.rk{padding:10px 16px}
+.rk .rule{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15.5px;padding:5px 0;border-bottom:1px dashed #2e2520}
+.rk .rule:last-of-type{border:0}
+.rk .rule b{font:700 16px var(--num);white-space:nowrap;color:var(--cream)}
+.lock{font-size:14px;line-height:1.45;color:#d9c7b2;background:#1c1512;border-radius:10px;padding:8px 12px;margin-top:6px}
+.mine{flex:1;padding:10px 16px;font-size:14px;line-height:1.5;color:#d6c8b6}
+.mine h4{margin:0 0 4px;font:700 16px var(--sans);color:var(--cream)}
+.mine .w{color:var(--y)}
+/* ---- step by step (2026-12-15, design note) ----
+   a row of 5 steps; only the step you are on is open, wide and big, with how to fill it in on the left */
+.steps{position:absolute;left:40px;right:40px;top:188px;height:78px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.steps button{position:relative;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 16px;text-align:left;cursor:pointer;
+  background:rgba(14,10,9,.84);border:1px solid var(--line);border-radius:12px;color:var(--dim)}
+.steps button .n{grid-row:1/3;width:40px;height:40px;display:grid;place-items:center;border:1px solid #4a3a2e;border-radius:8px;font:600 20px var(--pixel);color:var(--lab)}
+.steps button b{font:600 20px var(--pixel);color:#d6c8b6}
+.steps button small{font:500 14px var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps button:hover{border-color:#5a4636}
+.steps button.cur{border-color:var(--y);background:rgba(255,196,122,.08)}
+.steps button.cur b{color:var(--y)}.steps button.cur .n{background:var(--y);border-color:var(--y);color:#1a0e05}
+.steps button.done .n{border-color:rgba(143,227,180,.55);color:var(--g)}
+.steps button::after{content:"";position:absolute;right:-12px;top:50%;width:12px;border-top:1px dashed #4a3a2e}
+.steps button:last-child::after{display:none}
+.guide{position:absolute;left:40px;top:284px;width:300px;height:506px;box-sizing:border-box;padding:22px 22px 18px;border-radius:14px;background:rgba(14,10,9,.84);border:1px solid var(--line);display:flex;flex-direction:column}
+.guide .k{font:600 14px var(--num);letter-spacing:.16em;color:var(--acc)}
+.guide h3{margin:6px 0 12px;font:600 30px/1.2 var(--pixel);color:var(--cream)}
+.guide p{margin:0 0 12px;font:500 17px/1.65 var(--sans);color:#d6c8b6}
+.guide .tipx{padding:10px 12px;border-left:3px solid var(--y);background:rgba(255,196,122,.06);font:500 15px/1.55 var(--sans);color:var(--y)}
+.guide .nav{margin-top:auto;display:flex;gap:10px}
+.guide .nav button{flex:1;height:48px;border-radius:10px;font:700 17px var(--sans);cursor:pointer;border:1px solid #4a3a2e;background:transparent;color:#d6c8b6}
+.guide .nav .nx{background:var(--y);border-color:var(--y);color:#1a0e05}
+.guide .nav button:disabled{opacity:.3;cursor:default}
+.wiz .col{display:none}
+.wiz .col.cur{display:block;left:360px!important;width:1520px!important;top:284px;height:506px;animation:stepin .35s ease-out}
+@keyframes stepin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.wiz .col>.ch{display:none}
+.wiz .body{top:0}
+.wiz .c1 .seg{max-width:460px}
+.wiz .c1 .srcs{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:66px;align-content:start;gap:10px;overflow:auto}
+.wiz .c1 .sr{max-height:none}
+.wiz .c2 .fxs{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:66px;gap:10px}
+.wiz .c3 .vts{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;align-content:start;gap:10px}
+.wiz .c3 .vt{min-height:56px}
+.wiz .c4 .per{max-width:900px}
+.wiz .c5 .body{flex-direction:row;gap:16px}.wiz .c5 .body>*{flex:1;max-width:620px}
+#go.pulse{animation:gopulse 1s ease-in-out 3}
+@keyframes gopulse{50%{box-shadow:0 0 0 6px rgba(255,196,122,.35)}}
+/* bottom: the strategy card, live */
+.ex{position:absolute;left:40px;right:40px;top:806px;height:208px;border-radius:20px;background:rgba(14,10,9,.84);border:1px solid var(--line);padding:14px 22px;display:grid;grid-template-columns:420px 1fr 470px;gap:26px}
+.ex .k{font:700 13.5px var(--sans);letter-spacing:.1em;color:var(--dim)}
+.idn{min-width:0;border-left:4px solid var(--c,#ff7eb6);padding-left:14px}
+.idn h2{margin:2px 0 0;font:800 28px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idn .tg{font:600 18px/1.35 var(--sans);color:#ead9c4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idn .sm{font-size:14px;line-height:1.45;color:var(--dim);margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nr{display:inline-block;margin-top:6px;font:700 14px var(--sans);color:var(--y);background:#2b1d0e;border-radius:7px;padding:2px 9px}
+.mid{min-width:0;display:flex;flex-direction:column;gap:5px}
+.bars{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:3px}
+.bar{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:8px;font-size:14.5px;min-width:0}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{height:8px;border-radius:4px;background:#1f1713;overflow:hidden;display:block}
+.bar i u{display:block;height:100%;background:var(--c,#ff7eb6)}
+.bar b{font:700 14.5px var(--num);text-align:right}
+.mid .ln{font-size:14.5px;line-height:1.4;color:#d6c8b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .ln .vc{color:var(--r);font-weight:700}
+.hint{color:var(--y);font-size:16px}
+.act{display:flex;flex-direction:column;gap:6px;min-width:0}
+.btns{display:flex;gap:10px;margin-top:2px}
+.btns .btn{font-size:19px;padding:11px 20px;border-radius:12px;box-shadow:none}
+.btns .btn.ghost{font-size:19px;padding:10px 20px}
+.btn:disabled{opacity:.35;cursor:not-allowed;background:#5a4636;color:#1a120e}
+.btn.ghost:disabled{background:transparent;color:var(--dim)}
+#sent{color:var(--g)}#sent a{color:var(--y);border-bottom:1px solid rgba(255,196,122,.45);margin-left:8px}#sent.err{color:var(--r)}
+.act p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}
+.act p.safe{color:var(--y)}
+.act p.ok{color:var(--g)}
+/* bottom bar (2026-12-15, design note): who it is on the left, three big buttons */
+.ex{top:810px;height:190px;grid-template-columns:minmax(0,1fr) 1140px;gap:30px;align-items:center;padding:18px 26px}
+.ex .mid,.idn .k,.idn .sm,.idn .nr{display:none}
+.idn h2{font:700 34px/1.2 var(--pixel)}.idn .tg{font:500 17px/1.4 var(--sans);color:var(--dim);margin-top:6px}
+.act{gap:8px}
+.btns{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:0}
+.btns .alt{display:grid;grid-template-rows:1fr;gap:10px;min-width:0}
+.btns .alt .btn.ghost{height:auto;padding:0 16px;column-gap:12px;border-radius:12px}
+.btns .alt .btn i{width:34px;height:34px;border-radius:9px;font-size:16px}
+.btns .alt .btn b{font-size:17px;line-height:1.15}
+.btns .alt .btn small{font-size:12.5px;line-height:1.3}
+.btns .btn,.btns .btn.ghost{height:104px;padding:0 22px;border-radius:14px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;align-content:center;text-align:left}
+.btns .btn i{grid-row:1/3;align-self:center;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;font:600 24px var(--sans);font-style:normal;border:1px solid currentColor}
+.btns .btn b{font:700 26px/1.2 var(--pixel)}
+.btns .btn small{font:500 15px var(--sans);opacity:.75}
+.btns #go{background:var(--y);border-color:var(--y);color:#1a0e05}
+.btns #go:not(:disabled):hover{filter:brightness(1.08)}
+.btns .btn.ghost{background:transparent;border:1px solid #6b4a30;color:#f1e6d6}
+.btns .btn.ghost:not(:disabled):hover{border-color:var(--y);color:var(--y)}
+.btns .btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.4)}
+#hint{display:none}#hint.hint{display:block;font-size:15px;color:var(--y);text-align:center}#hint a{color:var(--y);border-bottom:1px solid rgba(255,196,122,.5);margin:0 3px}
+#sent{font-size:15px;text-align:center}
+#sent.ask{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid var(--acc);border-radius:12px;background:#16110b;color:var(--cream)}
+#sent.ask b{font-size:17px;color:var(--y)}#sent.ask span{font-size:13px;color:var(--lab,#d9b48a)}
+#sent .nmask{display:flex;gap:8px;margin-top:4px}
+#sent .nmask input{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid #6b4a30;background:#0a0706;color:var(--cream);font:700 18px var(--sans);padding:0 12px;outline:none}
+#sent .nmask input:focus{border-color:var(--acc)}
+#sent .nmask button{flex:none;height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#1a0d05;font:700 16px var(--sans);cursor:pointer}
+html.m #stage #sent .nmask{flex-direction:column}html.m #stage #sent .nmask button{width:100%}
+/* ---- phone (2026-12-15, design note): under 820px shared.js puts "m" on <html> and loads mobile.css.
+   One column that flows down the page: title, the 5 steps as a row that scrolls sideways, how to fill it in,
+   the step you are on, then the three buttons stacked. "#stage" in the selectors outranks mobile.css (loaded later). */
+html.m:not(.embed) #stage nav{display:flex;gap:18px;height:48px;padding:0 4px;margin:-6px 0 10px;overflow-x:auto;white-space:nowrap;font-size:14px;scrollbar-width:none}
+html.m #stage nav::-webkit-scrollbar{display:none}
+html.m #stage nav .logo{font-size:17px;margin-right:4px}html.m #stage nav .paper{font-size:12px;padding:3px 9px}
+html.m #stage .hd{position:relative!important;left:auto;right:auto;top:auto!important;display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;margin:0 0 22px}
+html.m #stage .hd h1{white-space:normal}
+html.m #stage .hd p{grid-row:2;white-space:normal;overflow:visible;color:#9a8b7d}
+html.m #stage .hd>.st{grid-row:3;justify-self:start;margin:0;font-size:12px;padding:4px 10px;letter-spacing:.04em}
+html.m #stage .hd::before{left:-10px;height:36px}
+html.m #stage .hd::after{bottom:-10px}
+/* the 5 steps: number + short label + the live summary; scrolls sideways inside its own row */
+html.m #stage .steps{position:relative!important;left:auto;right:auto;top:auto;height:auto;display:flex;gap:8px;margin:0 -16px 14px;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+html.m #stage .steps::-webkit-scrollbar{display:none}
+html.m #stage .steps button{flex:0 0 140px;min-height:58px;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:3px;padding:8px 10px;scroll-snap-align:center;border-radius:10px}
+html.m #stage .steps button .n{grid-row:1;width:24px;height:24px;border-radius:6px;font-size:13px}
+html.m #stage .steps button b{font-size:14px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.m #stage .steps button small{grid-column:1/3;font-size:12px;line-height:1.3}
+html.m #stage .steps button::after{display:none}
+/* how to fill this step in, with ← / → */
+html.m #stage .guide{position:static!important;width:auto;height:auto;padding:16px 16px 14px;border-radius:12px}
+html.m #stage .guide .k{font-size:12px}
+html.m #stage .guide h3{margin:4px 0 8px;font-size:22px}
+html.m #stage .guide p{margin:0 0 10px;font-size:15px;line-height:1.6}
+html.m #stage .guide .tipx{font-size:14px;line-height:1.5;padding:8px 10px}
+html.m #stage .guide .nav{margin-top:14px}
+html.m #stage .guide .nav button{height:46px;font-size:16px}
+/* the step you are on */
+html.m #stage.wiz .col.cur{position:static!important;left:auto!important;width:auto!important;top:auto;height:auto;margin-top:14px;animation-name:stepin-m}
+@keyframes stepin-m{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+html.m #stage .body{position:static;gap:10px}
+html.m #stage .srcs,html.m #stage .fxs,html.m #stage .vts{overflow:visible}
+/* 1 market + data */
+html.m #stage.wiz .c1 .seg{max-width:none;gap:8px}
+html.m #stage .seg button{height:46px;font-size:17px}
+html.m #stage.wiz .c1 .srcs{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:8px}
+/* phone (2026-12-17, design note): the data list folds to one line; tap to open it */
+html.m #stage .srcs:not(.open){display:none!important}
+html.m #stage .srcs-tg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:10px 0 8px;padding:0 14px;border:1px solid #6b4a30;border-radius:10px;background:#16110b;color:#f1e6d6;font:600 15px var(--sans);text-align:left;cursor:pointer;box-sizing:border-box}
+html.m #stage .srcs-tg em{font-style:normal;font-weight:500;font-size:13px;color:var(--y);white-space:nowrap}
+html.m #stage.wiz .c1 .sr{min-height:58px;padding:8px 12px;gap:10px}
+html.m #stage .sr b{font-size:15.5px}
+html.m #stage .sr span.s{font-size:13px;white-space:normal}
+/* 2 factors: two columns; a chosen one opens across the row with its slider */
+html.m #stage.wiz .c2 .fxs{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto!important;grid-auto-flow:row dense;gap:8px}
+html.m #stage .fc{min-height:60px;padding:8px 10px;row-gap:2px}
+html.m #stage .fc .nm{font-size:15px;white-space:normal;align-items:flex-start;line-height:1.35}
+html.m #stage .fc .nm i{line-height:1.35}
+html.m #stage .fc .sh{font-size:12.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.m #stage .fc.on{grid-column:1/-1;padding:10px 12px 6px}
+html.m #stage .fc .rt{font-size:15px}
+html.m #stage .fc.on::after{content:attr(data-tip);grid-column:1/3;order:9;font-size:13px;line-height:1.45;color:var(--dim);white-space:pre-line;padding:0 0 4px}
+html.m #stage .leg{height:auto;line-height:1.5;white-space:normal;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+html.m #stage .leg span[style*="margin-left"]{margin-left:0!important}
+/* sliders: a full-width bar with a thumb big enough for a finger */
+html.m #stage input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:2px 0;background:transparent;touch-action:pan-y}
+html.m #stage input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#3a2e26}
+html.m #stage input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--acc);border:3px solid #1a0e05;box-shadow:0 0 0 1px var(--acc)}
+html.m #stage input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#3a2e26}
+html.m #stage input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+html.m #stage input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--acc);border:3px solid #1a0e05}
+/* 3 don't-buy rules */
+html.m #stage.wiz .c3 .vts{grid-template-columns:minmax(0,1fr);gap:8px}
+html.m #stage.wiz .c3 .vt{min-height:56px;padding:8px 10px 8px 12px}
+html.m #stage .vt .tx{font-size:15px}
+html.m #stage .vt .tx small{display:block;margin:2px 0 0;font-size:12.5px;white-space:normal}
+html.m #stage .vt .sw{font-size:13px;padding:6px 10px}
+html.m #stage .vh{font-size:14px;margin:10px 2px 2px}
+html.m #stage .vcs{gap:8px}
+html.m #stage .vc2{min-height:40px;padding:6px 14px;font-size:14px}
+/* 4 personality */
+html.m #stage.wiz .c4 .per{max-width:none;padding:6px 14px;display:block}
+html.m #stage .bk{padding:12px 0}
+html.m #stage .bk .l{font-size:16px}
+html.m #stage .bk .l em{font-size:17px}
+html.m #stage .bk p{font-size:13px;line-height:1.45}
+html.m #stage .nmrow{flex-wrap:wrap;gap:10px;margin-top:8px}
+html.m #stage #nm{flex:1 1 100%;height:46px;font-size:17px}
+html.m #stage .sws{gap:10px}
+html.m #stage .swc{width:40px;height:40px;border-width:3px}
+html.m #stage .ai{gap:8px;margin-top:8px}
+html.m #stage .ai button{height:44px;font-size:16px}
+html.m #stage .bk.two{grid-template-columns:minmax(0,1fr);gap:12px}
+/* 5 risk */
+html.m #stage.wiz .c5 .body{flex-direction:column;gap:10px}
+html.m #stage.wiz .c5 .body>*{max-width:none}
+html.m #stage .rk{padding:8px 14px 12px}
+html.m #stage .rk .rule{font-size:15px;padding:8px 0}
+html.m #stage .rk .rule b{font-size:15px}
+html.m #stage .lock{font-size:14px;margin-top:8px}
+html.m #stage .mine{padding:12px 14px;font-size:14px;line-height:1.6}
+/* bottom: who it is, then the three buttons stacked, "送上場比賽" first and gold */
+html.m #stage .ex{position:static!important;display:flex;flex-direction:column;align-items:stretch;gap:14px;height:auto;margin-top:18px;padding:16px 14px}
+html.m #stage .idn{padding-left:12px}
+html.m #stage .idn h2{font-size:24px}
+html.m #stage .idn .tg{font-size:14px;margin-top:4px;white-space:normal}
+html.m #stage .btns{grid-template-columns:minmax(0,1fr);gap:10px}
+html.m #stage .btns .alt{grid-template-columns:1fr;grid-template-rows:auto;gap:8px}
+html.m #stage .btns .alt .btn.ghost{min-height:58px;padding:8px 10px;column-gap:8px;grid-template-columns:auto minmax(0,1fr)}
+html.m #stage .btns .alt .btn i{width:30px;height:30px;font-size:14px}
+html.m #stage .btns .alt .btn b{font-size:15px}
+html.m #stage .btns .alt .btn small{font-size:11.5px;line-height:1.35}
+html.m #stage .btns .btn,html.m #stage .btns .btn.ghost{height:auto;min-height:64px;padding:10px 14px;column-gap:12px;border-radius:12px}
+html.m #stage .btns #go{min-height:76px}
+html.m #stage .btns .btn i{width:40px;height:40px;border-radius:10px;font-size:19px}
+html.m #stage .btns .btn b{font-size:19px}
+html.m #stage .btns #go b{font-size:21px}
+html.m #stage .btns .btn small{font-size:13px}
+html.m #stage #hint.hint,html.m #stage #sent{font-size:14px;line-height:1.5}
+/* the floating explanation is placed in 1920 stage pixels: off on phones (a chosen factor shows it inside its own box) */
+html.m #stage #tip{display:none!important}
+html.m #stage .foot{position:static!important;margin-top:16px;justify-content:center;font-size:12px}
+</style>
+<link rel="stylesheet" href="hud.css">
+</head><body>
+<div id="stage" data-align-top="64">
+<nav><div class="logo">ASTRA <b>ARENA</b></div><a href="/#race">比賽</a><a href="/live.html">實況</a><a href="/trade.html">交易拆解</a><a href="/card.html">策略卡</a><a href="/network.html?m=crypto">因子網路</a><a class="on" href="/build.html">自己配</a><a href="/trade.html?src=legacy">舊版回放</a><span class="paper">Demo 資金 · 不接真錢</span></nav>
+<div class="hd"><h1>自己配一個 <small id="mkname">加密貨幣</small></h1><p>5 步配好，送它上場跟大家比。</p><span class="st mode idle">Demo 資金 · 不接真錢</span></div>
+<div class="steps" id="steps"></div><div class="guide" id="guide"></div>
+<div class="col" style="left:40px;width:240px"><div class="ch"><span class="n">1</span><div><b>選市場和數據</b><small>它能看到哪些數字（只讀）</small></div></div><div class="body"><div class="seg" id="mk"></div><button class="srcs-tg" id="srcs-tg" type="button"></button><div class="srcs" id="srcs"></div></div></div>
+<div class="col" style="left:296px;width:650px"><div class="ch"><span class="n">2</span><div><b>選指標（因子）</b><small>點一下加入；拉桿＝有多在意，佔比會自動算成加總 100%</small></div></div><div class="body"><div class="fxs" id="fxs"></div><div class="leg" id="leg"></div></div></div>
+<div class="col" style="left:962px;width:280px"><div class="ch"><span class="n">3</span><div><b>禁止條件</b><small>碰到就不買，分數再高也一樣</small></div></div><div class="body"><div class="vts" id="vts"></div></div></div>
+<div class="col" style="left:1258px;width:350px"><div class="ch"><span class="n">4</span><div><b>交易員個性</b><small>多挑剔、虧多少認賠、要不要問 AI</small></div></div><div class="body"><div class="pnl per" id="per"></div></div></div>
+<div class="col" style="left:1624px;width:256px"><div class="ch"><span class="n">5</span><div><b>風控</b><small>全場一樣，不能改</small></div></div><div class="body"><div class="pnl rk" id="rk"></div><div class="pnl mine" id="mine"></div></div></div>
+<div class="ex" id="ex">
+ <div class="idn" id="idn"></div>
+ <div class="mid" id="mid"></div>
+ <div class="act">
+  <div class="btns"><button class="btn" id="go"><i>▶</i><b>送上場比賽</b><small id="go-sub">免費註冊 → 下一輪上場 → 在比分走勢看成績</small></button>
+   <div class="alt"><button class="btn ghost" id="mine-btn"><i>☰</i><b>我的交易員</b><small id="mine-sub">看成績、卸下來；跑出好成績，再在 Hermes 啟動</small></button></div></div>
+  <p id="hint"></p>
+  <p id="sent" hidden></p>
+ </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="foot" style="bottom:2px"><span></span><span class="disc">模擬交易 · 不構成投資建議</span></div>
+</div>
+<script src="shared.js"></script>
+<script src="me.js"></script>
+<script src="build.js"></script>
+<script src="wiz.js"></script>
+</body></html>

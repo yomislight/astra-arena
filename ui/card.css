@@ -1,0 +1,36 @@
+/* Strategy card: one card, four lines, a download button. Base styles in v2.css. */
+/* In the shared kit (v2.css .hd/.ch): the picker sits in the title row, the four lines are numbered steps. */
+#picker{display:flex;align-items:center;gap:10px;margin-left:auto;margin-bottom:4px;flex:none}
+#picker a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;border:1px solid #3a2e26;color:#d6c6b2;font-size:18px}
+#picker a.on{border-color:var(--acc);background:var(--tint);color:var(--tint-txt)}
+#picker .sep{width:1px;height:28px;background:#3a2e26;margin:0 6px}
+.wrap{position:absolute;left:40px;right:40px;top:196px;height:820px;display:grid;grid-template-columns:1fr 520px;gap:40px;counter-reset:step}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 36px;position:relative;overflow:hidden}
+.sc::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 260px at 0% 0%,var(--c) 0%,transparent 70%);opacity:.13;pointer-events:none}
+header{position:relative;display:flex;align-items:center;gap:22px}
+.av{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font:800 40px var(--sans);color:#06110c;flex:none}
+header h1{margin:0;font:800 46px/1.1 var(--sans)}
+header .tag{margin-top:6px;font-size:26px;color:#ead9c4}
+.rowx{position:relative;display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:center;padding:22px 0;border-bottom:1px dashed var(--line);counter-increment:step}
+.rowx:last-child{border-bottom:0}
+.rowx .k{display:flex;align-items:center;gap:12px;font:800 22px var(--sans);color:var(--txt)}
+.rowx .k::before,.box h3::before{content:counter(step);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 22px var(--num);background:var(--tint);color:var(--acc);border:1px solid #5a3a22;flex:none}
+.rowx .v{font:700 30px/1.4 var(--sans)}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chips .chip{font-size:22px;padding:8px 18px}
+.chip.w b{font:700 20px var(--num);color:var(--g);margin-left:4px}
+.chip.no{background:#2a1416;color:#ffb3ba}
+.chip.off{background:#17110e;color:#75665a}
+#rows{margin-top:18px}
+.hard{position:absolute;left:42px;right:42px;bottom:28px;font-size:19px;color:var(--dim)}
+aside{display:grid;grid-template-rows:auto 1fr;gap:24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.box h3{counter-increment:step;display:flex;align-items:center;gap:12px;margin:0 0 16px;font:800 24px var(--sans);color:var(--txt)}
+.kp{display:grid;grid-template-columns:1fr;gap:14px}
+.kp div{display:flex;align-items:baseline;justify-content:space-between;padding:14px 18px;border-radius:14px;background:var(--panel)}
+.kp .v{font:700 32px var(--num)}.kp .l{font-size:20px;color:var(--dim)}
+.wait{display:grid;place-items:center;height:240px;border:1px dashed #3a2e26;border-radius:16px;text-align:center;color:var(--dim);font-size:26px}
+.dl{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.dl .btn{justify-content:center;font-size:24px}
+.note{margin-top:18px;color:var(--dim);font-size:18px;line-height:1.6}
+.small{font-size:17px;color:var(--dim);margin-top:12px}
